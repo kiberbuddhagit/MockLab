@@ -98,11 +98,11 @@ partial class Engine
         }
         bool ReplyOk(Reply r) => r != null && r.Status is >= 200 and <= 599 && r.Delay is >= 0 and <= 600000 &&
             r.Ttl is >= 1 and <= 86400 && r.Body != null && !string.IsNullOrEmpty(r.Type) &&
-            r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch
+            ResponseHeader.Valid(r.Headers) && TrivioExamples.Valid(r.HappyBody) && r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch
             {
                 "static" or "abort" or "timeout" => true,
                 "template" => ValidTemplate(r.Body),
-                "normal" or "invalid" => BuiltIn(c, s),
+                "happy" or "normal" or "invalid" => BuiltIn(c, s),
                 "once" or "deny" => BuiltIn(c, s) && c.Method == "getSession",
                 _ => false
             });
@@ -180,7 +180,10 @@ partial class Engine
             }
             if (match) { r = rule.Response; why = "Первое совпадение: " + rule.Name; break; }
         }
+        if (service.HappyPath && ReferenceEquals(r, cmd.Default) && r.Mode == "normal" && BuiltIn(cmd, service))
+            r = r with { Mode = "happy" };
         trace.Add($"{why} → {r.Mode}");
+        if (r.Headers is { Length: > 0 } && r.Mode is not ("abort" or "timeout")) trace.Add("Заголовки ответа: " + string.Join(", ", r.Headers.Select(h => h.Name)));
         if (service.Provider == "trivio" && r.Mode is "static" or "template" or "abort" or "timeout")
             trace.Add("Провайдер пропущен: сессия и сотрудники не изменяются");
         var host = service.RouteHost == "" ? req.Host.Value ?? "localhost" : service.RouteHost;
@@ -241,6 +244,8 @@ partial class Engine
             if (answer.Status == 0) { if (!replay) ctx.Abort(); return id; }
             ctx.Response.StatusCode = answer.Status;
             ctx.Response.ContentType = answer.Type;
+            foreach (var field in reply.Headers ?? [])
+                ctx.Response.Headers.Append(field.Name, field.Value);
             if (req.Method != "HEAD" && answer.Status is not (204 or 205 or 304))
             {
                 body = answer.Body;

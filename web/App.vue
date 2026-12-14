@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import ResponseOptions from "./ResponseOptions.vue";
 import { ref, computed } from "vue";
 import Scenarios from "./Scenarios.vue";
 import Journal from "./Journal.vue";
 import Rules from "./Rules.vue";
 const tabs = ["Команды", "Сессии", "Журнал", "Сервисы", "Данные", "Сценарии"];
 const labels = {
+  happy: "Happy path · Trivio",
   template: "JSON-шаблон",
   normal: "Штатный ответ",
   static: "Свой ответ",
@@ -52,6 +54,9 @@ const defaults = (mode = "static") => ({
   type: "application/json",
   ttl: 1800,
 });
+const selectedService = computed(() =>
+  state.value.services.find((s) => s.port === port.value),
+);
 const isTrivio = computed(
   () =>
     state.value.services.find((s) => s.port === port.value)?.provider ===
@@ -70,6 +75,7 @@ function modes(c) {
     ...(builtin(c)
       ? [
           "normal",
+          "happy",
           "invalid",
           ...(c.method === "getSession" ? ["deny", "once"] : []),
         ]
@@ -101,7 +107,7 @@ function close() {
   imported.value = draft.value = service.value = null;
   message.value = "";
 }
-async function post(path: string, body?: any) {
+async function post(path: string, body?: any, quick = false) {
   try {
     const res = await fetch("/api/" + path, {
       method: "POST",
@@ -111,13 +117,16 @@ async function post(path: string, body?: any) {
     if (!res.ok) throw Error();
     close();
     if (path.startsWith("data/")) message.value = "Данные сохранены";
-    if (path === "services" || path === "profile")
+    if (quick)
+      message.value =
+        "Режим профиля изменён сразу. Он применяется к штатным ответам без изменения правил.";
+    else if (path === "services" || path === "profile")
       message.value =
         "Настройки сохранены. Для изменения портов перезапустите MockLab.";
     await refresh();
   } catch {
     message.value =
-      "Не удалось применить. Проверьте поля, JSON шаблона, уникальность команды и соединение.";
+      "Не удалось применить. Проверьте заголовки, JSON ответа, уникальность команды и соединение.";
   }
 }
 function edit(c?: any) {
@@ -265,6 +274,22 @@ function copy(c) {
         v-model="query"
         placeholder="Поиск по имени или пути"
       />
+      <label
+        v-if="!tab && isTrivio"
+        title="Примеры вместо стандартного поведения. Условия и разовые ответы сохраняются."
+        ><input
+          type="checkbox"
+          :checked="selectedService.happyPath"
+          @change="
+            post(
+              'services',
+              { ...selectedService, happyPath: $event.target.checked },
+              true,
+            )
+          "
+        />
+        Happy path для профиля</label
+      >
       <button v-if="!tab" class="primary" @click="edit()">＋ Команда</button>
       <button
         v-if="tab === 3"
@@ -315,7 +340,13 @@ function copy(c) {
                 })
               "
             >
-              <option v-for="m in modes(c)" :value="m">{{ labels[m] }}</option>
+              <option v-for="m in modes(c)" :value="m">
+                {{
+                  m === "normal" && selectedService.happyPath
+                    ? "Штатный · Happy path"
+                    : labels[m]
+                }}
+              </option>
             </select>
             <small
               >{{
@@ -447,6 +478,11 @@ function copy(c) {
               v-model="draft.default.body"
             /></label
         ></template>
+        <ResponseOptions
+          :reply="draft.default"
+          :method="builtin(draft) ? draft.method : undefined"
+          :profileHappy="builtin(draft) && selectedService.happyPath"
+        />
         <label v-if="draft.method === 'getSession'"
           >Срок сессии, с<input type="number" v-model="draft.default.ttl"
         /></label>
@@ -456,7 +492,7 @@ function copy(c) {
             v-model="draft.default.delay"
         /></label>
         <Rules :cmd="draft" :modes="modes(draft)" :labels="labels" />
-        <p v-pre>
+        <p v-if="draft.default.mode === 'template'" v-pre>
           JSON-шаблон · {"id":"{{ body.id }}","items":"{{
             data.items
           }}","key":"{{ header.X - Test }}"} · Также query, xml, guid, now.
@@ -494,6 +530,10 @@ function copy(c) {
         <label
           >Порт<input :disabled="!adding" type="number" v-model="service.port"
         /></label>
+        <label v-if="service.provider === 'trivio'"
+          ><input type="checkbox" v-model="service.happyPath" /> Happy path для
+          штатных ответов</label
+        >
         <label v-if="service.provider === 'trivio' && !imported"
           >route_host (по умолчанию из Host)<input v-model="service.routeHost"
         /></label>

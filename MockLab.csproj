@@ -12,6 +12,8 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.10"/>
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.2"/>
     <PackageReference Include="SourceGear.sqlite3" Version="3.55.0"/>
+    <Content Remove="TrivioExamples.json"/>
+    <EmbeddedResource Include="TrivioExamples.json" LogicalName="TrivioExamples.json"/>
     <EmbeddedResource Include="web/dist/index.html" LogicalName="ui/index.html" />
     <EmbeddedResource Include="web/dist/assets/*" LogicalName="ui/assets/%(Filename)%(Extension)" />
   </ItemGroup>

@@ -43,6 +43,8 @@ app.Use(async (ctx, next) =>
 app.MapPost("/api/scenarios", (Scenario plan) => engine.Plan(plan) ? Results.Ok() : Results.BadRequest());
 app.MapPost("/api/scenarios/{port:int}/{action}", (int port, string action, string name) =>
     engine.Control(port, name, action) ? Results.Ok() : Results.BadRequest());
+app.MapGet("/api/trivio/examples/{method}", (string method) =>
+    TrivioExamples.Read(method) is string body ? Results.Text(body, "application/json") : Results.NotFound());
 app.MapGet("/api/state", () => new { state = engine.Snapshot(), active, addresses });
 app.MapPost("/api/services", (Service s) => engine.Configure(s) ? Results.Ok() : Results.BadRequest());
 app.MapPost("/api/commands/{action}", (Command cmd, string action) =>

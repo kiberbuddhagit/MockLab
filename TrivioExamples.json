@@ -1,0 +1,2180 @@
+{
+  "getSession": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "session": {
+        "session_id": "{{session.id}}",
+        "session_user_id": 1,
+        "session_expire": "{{session.expire}}"
+      },
+      "has_two_step_auth": false,
+      "route_host": "{{route_host}}"
+    }
+  },
+  "setUser": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "user": {
+        "user_id": 1,
+        "user_company_id": 1,
+        "company_name": "Тестовая компания",
+        "company_has_travelpolicy": 0,
+        "user_country_id": 1,
+        "user_login": 0,
+        "user_password": "",
+        "user_has_password": false,
+        "user_email": "qa@example.test",
+        "user_first_name": "Анна",
+        "user_middle_name": "Ивановна",
+        "user_last_name": "Примерова",
+        "user_first_name_lat": "Anna",
+        "user_last_name_lat": "Primerova",
+        "user_sex": "F",
+        "user_phone": "",
+        "user_fax": "",
+        "user_birthdate": "1990-04-15",
+        "user_birthplace": "Казань",
+        "user_order_confirm": false,
+        "user_approve": false,
+        "user_is_coordinator": false,
+        "user_is_main_coordinator": false,
+        "user_add_date": "2026-12-01",
+        "user_active": true,
+        "user_position": "",
+        "user_expire_date": "2030-01-01",
+        "user_creator": "",
+        "user_is_manager": false,
+        "user_is_approve_manager": false,
+        "user_is_main_manager": false,
+        "user_is_financier": false,
+        "user_is_1c_integration": false,
+        "user_is_for_subscription_fee": false,
+        "user_is_system_user": false,
+        "user_see_deleted": false,
+        "user_ticketing_restricted": false,
+        "user_department_restrict": false,
+        "user_travel_policy_group_id": 1,
+        "user_is_travel_policy_manager": false,
+        "user_is_travel_policy_acceptor": false,
+        "user_avia_travel_policy": 0,
+        "user_hotel_travel_policy": 0,
+        "user_train_travel_policy": 0,
+        "user_taxi_travel_policy": 0,
+        "user_acceptation_priority": 0,
+        "user_parent_id": 1,
+        "user_mark_to_delete": 0,
+        "user_access_granted": 1,
+        "user_approve_scheme_id": 1,
+        "user_employee_group": 1,
+        "employee_group_name": "Тестирование",
+        "employee_group_id": 1,
+        "user_disallow_cancel": 0,
+        "user_locale": "ru_RU",
+        "user_currency_id": 1,
+        "user_currency_code": "RUB",
+        "user_tab_num": "QA-001",
+        "user_guid": "00000000-0000-4000-8000-000000000001",
+        "user_phone_country_id": 1,
+        "user_formatted_phone_number": "",
+        "user_created_by": 0,
+        "user_can_edit": 1,
+        "user_can_use_mile_cards": 0,
+        "user_expenses_approve_scheme_id": 1,
+        "user_can_create_order": true,
+        "user_transfer_travel_policy": 0,
+        "user_private_order_user_id": 1,
+        "user_is_private_order": false,
+        "user_external_id": "mock-1",
+        "user_is_tenant_manager": false
+      },
+      "userAdditionalContacts": []
+    }
+  },
+  "sendSetPasswordEmail": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB"
+    }
+  },
+  "cloneUser": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "success": true,
+      "user_id": 1
+    }
+  },
+  "attachUser": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "success": true,
+      "user_id": 1
+    }
+  },
+  "getCountryList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "countries": [
+        {
+          "country_id": 1,
+          "country_code": "RU",
+          "country_code_iso3": "RUS",
+          "country_name": "Россия"
+        },
+        {
+          "country_id": 2,
+          "country_code": "KZ",
+          "country_code_iso3": "KAZ",
+          "country_name": "Казахстан"
+        }
+      ]
+    }
+  },
+  "getTravelPolicyList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "travelPolicy": [
+        {
+          "tp_id": 1,
+          "tp_company_id": 1,
+          "tp_type": 1,
+          "tp_name": "Стандарт",
+          "tp_ban_booking": 0,
+          "tp_allow_booking_if_empty_results": 0,
+          "tp_hide_variants": 0,
+          "tp_show_if_empty_results": 0,
+          "tp_mark_to_delete": 0,
+          "tp_date_added": "2026-12-01",
+          "tp_date_modified": "2026-12-01",
+          "tp_type_name": "Авиа"
+        }
+      ]
+    }
+  },
+  "setGroup": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "groups": [
+        {
+          "employee_group_id": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_activity": 1,
+          "employee_group_company_id": 1,
+          "employee_group_avia_tp_id": 1,
+          "employee_group_jd_tp_id": 1,
+          "employee_group_hotels_tp_id": 1,
+          "employee_group_taxi_tp_id": 1,
+          "employee_group_mark_to_delete": 0,
+          "employee_group_approve_scheme_id": 1,
+          "employee_group_head_user": 0,
+          "employee_group_count_users": 0,
+          "employee_group_senior_head": 0,
+          "employee_group_urgent_days": 0,
+          "employee_group_urgent_active": true,
+          "employee_group_urgent_only_work_days": false,
+          "employee_group_expenses_approve_scheme_id": 1,
+          "employee_group_transfer_tp_id": 1,
+          "employee_group_vip_hall_tp_id": 1
+        }
+      ],
+      "users": []
+    }
+  },
+  "groupsList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "groups": [
+        {
+          "employee_group_id": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_activity": 1,
+          "employee_group_company_id": 1,
+          "employee_group_avia_tp_id": 1,
+          "employee_group_jd_tp_id": 1,
+          "employee_group_hotels_tp_id": 1,
+          "employee_group_taxi_tp_id": 1,
+          "employee_group_mark_to_delete": 0,
+          "employee_group_approve_scheme_id": 1,
+          "employee_group_head_user": 0,
+          "employee_group_count_users": 0,
+          "employee_group_senior_head": 0,
+          "employee_group_urgent_days": 0,
+          "employee_group_urgent_active": true,
+          "employee_group_urgent_only_work_days": false,
+          "employee_group_expenses_approve_scheme_id": 1,
+          "employee_group_transfer_tp_id": 1,
+          "employee_group_vip_hall_tp_id": 1
+        }
+      ],
+      "users": [
+        {
+          "user_id": 1,
+          "user_company_id": 1,
+          "company_name": "Тестовая компания",
+          "company_has_travelpolicy": 0,
+          "user_country_id": 1,
+          "user_login": "",
+          "user_password": "",
+          "user_has_password": false,
+          "user_email": "qa@example.test",
+          "user_first_name": "Анна",
+          "user_middle_name": "Ивановна",
+          "user_last_name": "Примерова",
+          "user_first_name_lat": "Anna",
+          "user_last_name_lat": "Primerova",
+          "user_sex": "F",
+          "user_phone": "",
+          "user_fax": "",
+          "user_birthdate": "1990-04-15",
+          "user_birthplace": "Казань",
+          "user_order_confirm": false,
+          "user_approve": false,
+          "user_is_coordinator": false,
+          "user_is_main_coordinator": false,
+          "user_add_date": "2026-12-01",
+          "user_active": true,
+          "user_position": "Инженер",
+          "user_expire_date": "2030-01-01",
+          "user_creator": "",
+          "user_is_manager": false,
+          "user_is_approve_manager": false,
+          "user_is_main_manager": false,
+          "user_is_financier": false,
+          "user_is_1c_integration": false,
+          "user_is_for_subscription_fee": false,
+          "user_is_system_user": false,
+          "user_see_deleted": false,
+          "user_ticketing_restricted": false,
+          "user_department_restrict": false,
+          "user_travel_policy_group_id": 1,
+          "user_is_travel_policy_manager": false,
+          "user_is_travel_policy_acceptor": false,
+          "user_avia_travel_policy": 0,
+          "user_hotel_travel_policy": 0,
+          "user_train_travel_policy": 0,
+          "user_taxi_travel_policy": 0,
+          "user_acceptation_priority": 0,
+          "user_parent_id": 1,
+          "user_mark_to_delete": 0,
+          "user_access_granted": 1,
+          "user_approve_scheme_id": 1,
+          "user_employee_group": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_id": 1,
+          "user_disallow_cancel": 0,
+          "user_locale": "ru_RU",
+          "user_currency_id": 1,
+          "user_currency_code": "RUB",
+          "user_tab_num": "QA-001",
+          "user_guid": "00000000-0000-4000-8000-000000000001",
+          "user_phone_country_id": 1,
+          "user_formatted_phone_number": "",
+          "user_created_by": 0,
+          "user_can_edit": 1,
+          "user_can_use_mile_cards": 0,
+          "user_expenses_approve_scheme_id": 1,
+          "user_can_create_order": true,
+          "user_transfer_travel_policy": 0,
+          "user_private_order_user_id": 1,
+          "user_is_private_order": false,
+          "user_external_id": "mock-1",
+          "user_is_tenant_manager": false
+        }
+      ]
+    }
+  },
+  "addUserToGroup": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "group": {
+        "employee_group_id": 1,
+        "employee_group_name": "Тестирование",
+        "employee_group_activity": 1,
+        "employee_group_company_id": 1,
+        "employee_group_avia_tp_id": 1,
+        "employee_group_jd_tp_id": 1,
+        "employee_group_hotels_tp_id": 1,
+        "employee_group_taxi_tp_id": 1,
+        "employee_group_mark_to_delete": 0,
+        "employee_group_approve_scheme_id": 1,
+        "employee_group_head_user": 0,
+        "employee_group_count_users": 0,
+        "employee_group_senior_head": 0,
+        "employee_group_urgent_days": 0,
+        "employee_group_urgent_active": true,
+        "employee_group_urgent_only_work_days": false,
+        "employee_group_expenses_approve_scheme_id": 1,
+        "employee_group_transfer_tp_id": 1,
+        "employee_group_vip_hall_tp_id": 1
+      },
+      "seniorHeadUser": false,
+      "users": [
+        {
+          "user_id": 1,
+          "user_company_id": 1,
+          "company_name": "Тестовая компания",
+          "company_has_travelpolicy": 0,
+          "user_country_id": 1,
+          "user_login": "qa.mock",
+          "user_password": "",
+          "user_has_password": false,
+          "user_email": "qa@example.test",
+          "user_first_name": "Анна",
+          "user_middle_name": "Ивановна",
+          "user_last_name": "Примерова",
+          "user_first_name_lat": "Anna",
+          "user_last_name_lat": "Primerova",
+          "user_sex": "F",
+          "user_phone": "",
+          "user_fax": "",
+          "user_birthdate": "1990-04-15",
+          "user_birthplace": "Казань",
+          "user_order_confirm": false,
+          "user_approve": false,
+          "user_is_coordinator": false,
+          "user_is_main_coordinator": false,
+          "user_add_date": "2026-12-01",
+          "user_active": true,
+          "user_position": "Инженер",
+          "user_expire_date": "2030-01-01",
+          "user_creator": "",
+          "user_is_manager": false,
+          "user_is_approve_manager": false,
+          "user_is_main_manager": false,
+          "user_is_financier": false,
+          "user_is_1c_integration": false,
+          "user_is_for_subscription_fee": false,
+          "user_is_system_user": false,
+          "user_see_deleted": false,
+          "user_ticketing_restricted": false,
+          "user_department_restrict": false,
+          "user_travel_policy_group_id": 1,
+          "user_is_travel_policy_manager": false,
+          "user_is_travel_policy_acceptor": false,
+          "user_avia_travel_policy": 0,
+          "user_hotel_travel_policy": 0,
+          "user_train_travel_policy": 0,
+          "user_taxi_travel_policy": 0,
+          "user_acceptation_priority": 0,
+          "user_parent_id": 1,
+          "user_mark_to_delete": 0,
+          "user_access_granted": 1,
+          "user_approve_scheme_id": 1,
+          "user_employee_group": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_id": 1,
+          "user_disallow_cancel": 0,
+          "user_locale": "ru_RU",
+          "user_currency_id": 1,
+          "user_currency_code": "RUB",
+          "user_tab_num": "QA-001",
+          "user_guid": "00000000-0000-4000-8000-000000000001",
+          "user_phone_country_id": 1,
+          "user_formatted_phone_number": "",
+          "user_created_by": 0,
+          "user_can_edit": 1,
+          "user_can_use_mile_cards": 0,
+          "user_expenses_approve_scheme_id": 1,
+          "user_can_create_order": true,
+          "user_transfer_travel_policy": 0,
+          "user_private_order_user_id": 1,
+          "user_is_private_order": false,
+          "user_external_id": "mock-1",
+          "user_is_tenant_manager": false
+        }
+      ]
+    }
+  },
+  "detachUser": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB"
+    }
+  },
+  "getDocumentList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "documents": [
+        {
+          "document_id": 1,
+          "document_user_id": 1,
+          "document_active": 1,
+          "document_type": "I",
+          "document_no": "TEST001",
+          "document_date_of_expiry": "2030-01-01",
+          "document_country": "Россия",
+          "document_add_date": "2026-12-01",
+          "document_first_name": "ANNA",
+          "document_last_name": "PRIMEROVA",
+          "document_middle_name": "IVANOVNA",
+          "document_country_id": 1,
+          "document_mark_to_delete": false,
+          "document_is_checked": true,
+          "document_resident_number": ""
+        }
+      ]
+    }
+  },
+  "setDocument": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "document": {
+        "document_id": 1,
+        "document_user_id": 1,
+        "document_active": 1,
+        "document_type": "I",
+        "document_no": "TEST001",
+        "document_date_of_expiry": "2030-01-01",
+        "document_country": "Россия",
+        "document_add_date": "2026-12-01",
+        "document_first_name": "ANNA",
+        "document_last_name": "PRIMEROVA",
+        "document_middle_name": "IVANOVNA",
+        "document_country_id": 1,
+        "document_mark_to_delete": false,
+        "document_is_checked": true,
+        "document_resident_number": ""
+      }
+    }
+  },
+  "setCard": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB"
+    }
+  },
+  "setCompanyAnalytic": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "analytic": {
+        "analytic_id": 1,
+        "analytic_company_id": 1,
+        "analytic_type": 1,
+        "analytic_active": true,
+        "analytic_name": "Проект",
+        "analytic_description": "",
+        "analytic_required": false,
+        "analytic_default_values": "",
+        "analytic_value_type": "",
+        "analytic_values": [
+          {
+            "id": 0,
+            "name": "Пример",
+            "user_id": 1,
+            "user_name": "Пример",
+            "by_default": false
+          }
+        ],
+        "analytic_cant_delete": false
+      }
+    }
+  },
+  "setAnalyticMass": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "analytic": [
+        {
+          "user_id": 1,
+          "analytic_id": 1,
+          "user_analytic_value": "Тестирование"
+        }
+      ]
+    }
+  },
+  "setApprovalScheme": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "approvalSchemes": [
+        {
+          "approval_scheme_id": 1,
+          "approval_scheme_name": "Стандартная схема",
+          "approval_scheme_description": "",
+          "approval_scheme_company_id": 1,
+          "approval_scheme_type": 1,
+          "approval_scheme_created_at": "",
+          "approval_scheme_updated_at": "2026-12-01",
+          "approval_scheme_budget_limit": false,
+          "approval_scheme_force_contact_person_use": false,
+          "approval_scheme_force_contact_person_use_pre_approval": false,
+          "approval_scheme_cities_control": false,
+          "approval_scheme_cities_control_strict": false,
+          "approval_scheme_dates_control": false,
+          "steps": [
+            {
+              "approvers": [
+                {
+                  "approver": {
+                    "as_step_approver_id": 1,
+                    "as_step_approver_step_id": 1,
+                    "as_step_approver_link_type": 1,
+                    "as_step_approver_link_id": 1,
+                    "as_step_approver_mark_to_delete": 0,
+                    "as_step_approver_created_at": "",
+                    "as_step_approver_updated_at": "2026-12-01",
+                    "as_step_approver_priority": 0
+                  },
+                  "user": {
+                    "user_id": 1,
+                    "user_last_name": "Примерова",
+                    "user_first_name": "Анна",
+                    "user_middle_name": "Ивановна",
+                    "user_position": "Инженер",
+                    "user_email": "qa@example.test"
+                  },
+                  "group": {
+                    "employee_group_id": 1,
+                    "employee_group_name": "Тестирование",
+                    "employee_group_activity": 1,
+                    "employee_group_company_id": 1,
+                    "employee_group_avia_tp_id": 1,
+                    "employee_group_jd_tp_id": 1,
+                    "employee_group_hotels_tp_id": 1,
+                    "employee_group_taxi_tp_id": 1,
+                    "employee_group_mark_to_delete": 0,
+                    "employee_group_approve_scheme_id": 1,
+                    "employee_group_head_user": 0,
+                    "employee_group_count_users": 0,
+                    "employee_group_senior_head": 0,
+                    "employee_group_urgent_days": 0,
+                    "employee_group_urgent_active": true,
+                    "employee_group_urgent_only_work_days": false,
+                    "employee_group_expenses_approve_scheme_id": 1,
+                    "employee_group_transfer_tp_id": 1,
+                    "employee_group_vip_hall_tp_id": 1
+                  },
+                  "costCenter": {
+                    "analytic_id": 1,
+                    "analytic_company_id": 1,
+                    "analytic_type": 1,
+                    "analytic_active": true,
+                    "analytic_name": "Проект",
+                    "analytic_description": "",
+                    "analytic_required": false,
+                    "analytic_default_values": "",
+                    "analytic_value_type": "",
+                    "analytic_values": [],
+                    "analytic_cant_delete": false
+                  }
+                }
+              ]
+            }
+          ],
+          "pre_steps": [
+            {
+              "approvers": [
+                {
+                  "approver": {
+                    "as_step_approver_id": 1,
+                    "as_step_approver_step_id": 1,
+                    "as_step_approver_link_type": 1,
+                    "as_step_approver_link_id": 1,
+                    "as_step_approver_mark_to_delete": 0,
+                    "as_step_approver_created_at": "",
+                    "as_step_approver_updated_at": "2026-12-01",
+                    "as_step_approver_priority": 0
+                  },
+                  "user": {
+                    "user_id": 1,
+                    "user_last_name": "Примерова",
+                    "user_first_name": "Анна",
+                    "user_middle_name": "Ивановна",
+                    "user_position": "Инженер",
+                    "user_email": "qa@example.test"
+                  },
+                  "group": {
+                    "employee_group_id": 1,
+                    "employee_group_name": "Тестирование",
+                    "employee_group_activity": 1,
+                    "employee_group_company_id": 1,
+                    "employee_group_avia_tp_id": 1,
+                    "employee_group_jd_tp_id": 1,
+                    "employee_group_hotels_tp_id": 1,
+                    "employee_group_taxi_tp_id": 1,
+                    "employee_group_mark_to_delete": 0,
+                    "employee_group_approve_scheme_id": 1,
+                    "employee_group_head_user": 0,
+                    "employee_group_count_users": 0,
+                    "employee_group_senior_head": 0,
+                    "employee_group_urgent_days": 0,
+                    "employee_group_urgent_active": true,
+                    "employee_group_urgent_only_work_days": false,
+                    "employee_group_expenses_approve_scheme_id": 1,
+                    "employee_group_transfer_tp_id": 1,
+                    "employee_group_vip_hall_tp_id": 1
+                  },
+                  "costCenter": {
+                    "analytic_id": 1,
+                    "analytic_company_id": 1,
+                    "analytic_type": 1,
+                    "analytic_active": true,
+                    "analytic_name": "Проект",
+                    "analytic_description": "",
+                    "analytic_required": false,
+                    "analytic_default_values": "",
+                    "analytic_value_type": "",
+                    "analytic_values": [],
+                    "analytic_cant_delete": false
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "setOrderWithCityRestrictions": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "order": {
+        "order_id": 1,
+        "order_company_id": 1,
+        "order_company_name": "Тестовая компания",
+        "order_author_id": 1,
+        "order_author_string": "",
+        "order_contact_person_id": 1,
+        "order_date": "2026-12-01",
+        "order_update": "2026-12-01",
+        "order_close_date": "2026-12-01",
+        "order_start_date": "2026-12-01",
+        "order_end_date": "2026-12-03",
+        "order_payment": 0,
+        "order_description": "Служебная поездка",
+        "order_type": 1,
+        "order_contact_phone": "",
+        "order_current_status": 0,
+        "order_enable_weekend_booking": 0,
+        "departureCityName": "",
+        "departureCityCountryCode": "",
+        "orderHasPreapproval": false,
+        "order_closed": 0,
+        "order_approve_initiator": 0,
+        "order_approve_status": 2,
+        "order_approve_initiator_comment": "",
+        "order_pre_approval_total_travel_budget": 0,
+        "order_pre_approval_budget_limit": false,
+        "order_is_approval_needed": 0,
+        "order_pre_approval_completed": 0,
+        "order_acquiring_id": 1,
+        "order_external_approval_status": 0,
+        "order_departure_city": 0
+      }
+    }
+  },
+  "closeOrder": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "order": {
+        "order_id": 1,
+        "order_company_id": 1,
+        "order_company_name": "Тестовая компания",
+        "order_author_id": 1,
+        "order_author_string": "",
+        "order_contact_person_id": 1,
+        "order_date": "2026-12-01",
+        "order_update": "2026-12-01",
+        "order_close_date": "2026-12-01",
+        "order_start_date": "2026-12-01",
+        "order_end_date": "2026-12-03",
+        "order_payment": 0,
+        "order_description": "Служебная поездка",
+        "order_type": 1,
+        "order_contact_phone": "",
+        "order_current_status": 0,
+        "order_enable_weekend_booking": 0,
+        "departureCityName": "",
+        "departureCityCountryCode": "",
+        "orderHasPreapproval": false,
+        "order_closed": 0,
+        "order_approve_initiator": 0,
+        "order_approve_status": 2,
+        "order_approve_initiator_comment": "",
+        "order_pre_approval_total_travel_budget": 0,
+        "order_pre_approval_budget_limit": false,
+        "order_is_approval_needed": 0,
+        "order_pre_approval_completed": 0,
+        "order_acquiring_id": 1,
+        "order_external_approval_status": 0,
+        "order_departure_city": 0
+      }
+    }
+  },
+  "setOrderPassengers": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "passengers": [
+        {
+          "order_passenger_id": 1,
+          "order_passenger_order_id": 1,
+          "order_passenger_passenger_id": 1,
+          "order_passenger_is_active": 1,
+          "user_first_name": "Анна",
+          "user_last_name": "Примерова",
+          "user_middle_name": "Ивановна",
+          "company_name": "Тестовая компания",
+          "user_sex": "F",
+          "user_birthdate": "1990-04-15",
+          "user_country_id": 1,
+          "user_email": "qa@example.test",
+          "user_phone": ""
+        }
+      ]
+    }
+  },
+  "setOrderApprove": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB"
+    }
+  },
+  "isPreApprovalNeeded": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "isPreApprovalNeeded": false,
+      "budgetLimit": false,
+      "citiesControl": false,
+      "citiesControlStrict": false,
+      "datesControl": false
+    }
+  },
+  "getOrderApprovalStatus": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "order_approve_status": 2,
+      "order_approve_initiator_comment": "",
+      "order_approve_initiator": 0,
+      "isApprovalNeeded": false,
+      "haveApprovalSchemes": true
+    }
+  },
+  "getApprovalSchemesList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "approvalSchemesList": [
+        {
+          "approval_scheme_id": 1,
+          "approval_scheme_name": "Стандартная схема",
+          "approval_scheme_description": "",
+          "approval_scheme_company_id": 1,
+          "approval_scheme_type": 1,
+          "approval_scheme_created_at": "",
+          "approval_scheme_updated_at": "2026-12-01",
+          "approval_scheme_budget_limit": false,
+          "approval_scheme_force_contact_person_use": false,
+          "approval_scheme_force_contact_person_use_pre_approval": false,
+          "approval_scheme_cities_control": false,
+          "approval_scheme_cities_control_strict": false,
+          "approval_scheme_dates_control": false
+        }
+      ]
+    }
+  },
+  "getUser": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "user": {
+        "user_id": 1,
+        "user_company_id": 1,
+        "company_name": "Тестовая компания",
+        "company_has_travelpolicy": 0,
+        "user_country_id": 1,
+        "user_login": "qa.mock",
+        "user_has_password": false,
+        "user_email": "qa@example.test",
+        "user_first_name": "Анна",
+        "user_middle_name": "Ивановна",
+        "user_last_name": "Примерова",
+        "user_sex": "F",
+        "user_phone": "",
+        "user_fax": "",
+        "user_birthdate": "1990-04-15",
+        "user_birthplace": "Казань",
+        "user_order_confirm": false,
+        "user_approve": false,
+        "user_is_coordinator": false,
+        "user_is_main_coordinator": false,
+        "user_add_date": "2026-12-01",
+        "user_active": true,
+        "user_position": "Инженер",
+        "user_expire_date": "2030-01-01",
+        "user_creator": "",
+        "user_is_manager": false,
+        "user_is_approve_manager": false,
+        "user_is_main_manager": false,
+        "user_is_financier": false,
+        "user_is_1c_integration": false,
+        "user_is_for_subscription_fee": false,
+        "user_is_system_user": false,
+        "user_see_deleted": false,
+        "user_ticketing_restricted": false,
+        "user_department_restrict": false,
+        "user_travel_policy_group_id": 1,
+        "user_is_travel_policy_manager": false,
+        "user_is_travel_policy_acceptor": false,
+        "user_avia_travel_policy": 0,
+        "user_hotel_travel_policy": 0,
+        "user_train_travel_policy": 0,
+        "user_taxi_travel_policy": 0,
+        "user_acceptation_priority": 0,
+        "user_parent_id": 1,
+        "user_mark_to_delete": 0,
+        "user_access_granted": 1,
+        "user_approve_scheme_id": 1,
+        "user_employee_group": 1,
+        "employee_group_name": "Тестирование",
+        "employee_group_id": 1,
+        "user_disallow_cancel": 0,
+        "user_locale": "ru_RU",
+        "user_currency_id": 1,
+        "user_currency_code": "RUB",
+        "user_tab_num": "QA-001",
+        "user_guid": "00000000-0000-4000-8000-000000000001",
+        "user_phone_country_id": 1,
+        "user_formatted_phone_number": "",
+        "user_created_by": 0,
+        "user_can_edit": 1,
+        "user_expenses_approve_scheme_id": 1,
+        "user_can_use_mile_cards": 0,
+        "user_can_create_order": true,
+        "user_transfer_travel_policy": 0,
+        "user_private_order_user_id": 1,
+        "user_is_private_order": false,
+        "user_external_id": "mock-1",
+        "user_is_tenant_manager": false
+      },
+      "companyData": {
+        "company_id": 1,
+        "company_parent_id": 1,
+        "company_add_date": "2026-12-01",
+        "company_name": "Тестовая компания",
+        "company_fullname": "Пример",
+        "company_city": "",
+        "company_address": "",
+        "company_uraddress": "",
+        "company_phone": "",
+        "company_financial_email": "",
+        "company_report_email": "",
+        "company_leader": "",
+        "company_active": true,
+        "company_has_travelpolicy": true,
+        "company_responsible_manager_id": 1,
+        "company_avia_travel_policy": 0,
+        "company_hotel_travel_policy": 0,
+        "company_train_travel_policy": 0,
+        "company_taxi_travel_policy": 0,
+        "company_acceptor": 0,
+        "company_mark_to_delete": 0,
+        "company_dv_contract_id": 1,
+        "company_has_children": 0,
+        "company_display_name": "Пример",
+        "company_approve_scheme_id": 1,
+        "company_handler_manager_id": 1,
+        "company_stax_id": 1,
+        "company_point_of_sale_id": 1,
+        "company_time_zone": "2026-12-01",
+        "company_currency_id": 1,
+        "company_currency_source_id": 1,
+        "company_expenses_approve_scheme_id": 1,
+        "company_update_date": "2026-12-01",
+        "company_locale_id": 1,
+        "company_contact_phone": "",
+        "company_contact_email": "",
+        "company_contact_url": "",
+        "company_transfer_travel_policy": 0,
+        "company_vip_hall_travel_policy": 0,
+        "company_external_id": "",
+        "company_private_order_company_id": 1,
+        "company_is_private_order": false,
+        "company_is_vip": false,
+        "company_attraction_channel_id": 1
+      },
+      "companiesNumberInUserTree": 1,
+      "analytics": [
+        {
+          "user_id": 1,
+          "analytic_id": 1,
+          "user_analytic_value": "Тестирование"
+        }
+      ],
+      "allCompaniesData": [
+        {
+          "userId": 0,
+          "company": {
+            "company_name": "Тестовая компания",
+            "company_has_travelpolicy": true,
+            "company_id": 1,
+            "company_parent_id": 1,
+            "company_private_order_company_id": 1,
+            "company_is_private_order": false,
+            "company_dv_contract_id": 1,
+            "company_add_date": "2026-12-01",
+            "company_fullname": "Пример",
+            "company_city": "",
+            "company_address": "",
+            "company_uraddress": "",
+            "company_phone": "",
+            "company_financial_email": "",
+            "company_report_email": "",
+            "company_leader": "",
+            "company_active": true,
+            "company_responsible_manager_id": 1,
+            "company_avia_travel_policy": 0,
+            "company_hotel_travel_policy": 0,
+            "company_train_travel_policy": 0,
+            "company_acceptor": 0,
+            "company_mark_to_delete": 0,
+            "company_display_name": "Пример",
+            "company_has_children": 0,
+            "company_approve_scheme_id": 1,
+            "company_handler_manager_id": 1,
+            "company_taxi_travel_policy": 0,
+            "company_point_of_sale_id": 1,
+            "company_time_zone": "2026-12-01",
+            "company_currency_id": 1,
+            "company_currency_source_id": 1,
+            "company_expenses_approve_scheme_id": 1,
+            "company_update_date": "2026-12-01",
+            "company_locale_id": 1,
+            "company_contact_phone": "",
+            "company_contact_email": "",
+            "company_contact_url": "",
+            "company_transfer_travel_policy": 0,
+            "company_external_id": "",
+            "company_is_vip": false,
+            "company_attraction_channel_id": 1,
+            "company_vip_hall_travel_policy": 0
+          },
+          "main": false,
+          "current": false
+        }
+      ],
+      "userAdditionalContacts": [
+        {
+          "user_additional_contact_id": 1,
+          "user_additional_contact_name": "Пример",
+          "user_additional_contact_value": "",
+          "user_additional_contact_type": 1,
+          "user_additional_contact_user_id": 1,
+          "user_additional_contact_mark_to_delete": 0
+        }
+      ],
+      "groupData": {
+        "employee_group_user_id": 1,
+        "employee_group_id": 1,
+        "employee_group_name": "Тестирование"
+      },
+      "userIsOnline": false,
+      "twoStepAuthType": ""
+    }
+  },
+  "getUsers": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "users": [
+        {
+          "user_id": 1,
+          "user_company_id": 1,
+          "company_name": "Тестовая компания",
+          "company_has_travelpolicy": 0,
+          "user_country_id": 1,
+          "user_login": "qa.mock",
+          "user_password": "",
+          "user_has_password": false,
+          "user_email": "qa@example.test",
+          "user_first_name": "Анна",
+          "user_middle_name": "Ивановна",
+          "user_last_name": "Примерова",
+          "user_first_name_lat": "Anna",
+          "user_last_name_lat": "Primerova",
+          "user_sex": "F",
+          "user_phone": "",
+          "user_fax": "",
+          "user_birthdate": "1990-04-15",
+          "user_birthplace": "Казань",
+          "user_order_confirm": false,
+          "user_approve": false,
+          "user_is_coordinator": false,
+          "user_is_main_coordinator": false,
+          "user_add_date": "2026-12-01",
+          "user_active": true,
+          "user_position": "Инженер",
+          "user_expire_date": "2030-01-01",
+          "user_creator": "",
+          "user_is_manager": false,
+          "user_is_approve_manager": false,
+          "user_is_main_manager": false,
+          "user_is_financier": false,
+          "user_is_1c_integration": false,
+          "user_is_for_subscription_fee": false,
+          "user_is_system_user": false,
+          "user_see_deleted": false,
+          "user_ticketing_restricted": false,
+          "user_department_restrict": false,
+          "user_travel_policy_group_id": 1,
+          "user_is_travel_policy_manager": false,
+          "user_is_travel_policy_acceptor": false,
+          "user_avia_travel_policy": 0,
+          "user_hotel_travel_policy": 0,
+          "user_train_travel_policy": 0,
+          "user_taxi_travel_policy": 0,
+          "user_acceptation_priority": 0,
+          "user_parent_id": 1,
+          "user_mark_to_delete": 0,
+          "user_access_granted": 1,
+          "user_approve_scheme_id": 1,
+          "user_employee_group": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_id": 1,
+          "user_disallow_cancel": 0,
+          "user_locale": "ru_RU",
+          "user_currency_id": 1,
+          "user_currency_code": "RUB",
+          "user_tab_num": "QA-001",
+          "user_guid": "00000000-0000-4000-8000-000000000001",
+          "user_phone_country_id": 1,
+          "user_formatted_phone_number": "",
+          "user_created_by": 0,
+          "user_can_edit": 1,
+          "user_can_use_mile_cards": 0,
+          "user_expenses_approve_scheme_id": 1,
+          "user_can_create_order": true,
+          "user_transfer_travel_policy": 0,
+          "user_private_order_user_id": 1,
+          "user_is_private_order": false,
+          "user_external_id": "mock-1",
+          "user_is_tenant_manager": false
+        }
+      ],
+      "totalUsers": 1
+    }
+  },
+  "getUserList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "users": [
+        {
+          "user_id": 1,
+          "user_company_id": 1,
+          "company_name": "Тестовая компания",
+          "company_has_travelpolicy": 0,
+          "user_country_id": 1,
+          "user_login": "qa.mock",
+          "user_password": "",
+          "user_has_password": false,
+          "user_email": "qa@example.test",
+          "user_first_name": "Анна",
+          "user_middle_name": "Ивановна",
+          "user_last_name": "Примерова",
+          "user_first_name_lat": "Anna",
+          "user_last_name_lat": "Primerova",
+          "user_sex": "F",
+          "user_phone": "",
+          "user_fax": "",
+          "user_birthdate": "1990-04-15",
+          "user_birthplace": "Казань",
+          "user_order_confirm": false,
+          "user_approve": false,
+          "user_is_coordinator": false,
+          "user_is_main_coordinator": false,
+          "user_add_date": "2026-12-01",
+          "user_active": true,
+          "user_position": "Инженер",
+          "user_expire_date": "2030-01-01",
+          "user_creator": "",
+          "user_is_manager": false,
+          "user_is_approve_manager": false,
+          "user_is_main_manager": false,
+          "user_is_financier": false,
+          "user_is_1c_integration": false,
+          "user_is_for_subscription_fee": false,
+          "user_is_system_user": false,
+          "user_see_deleted": false,
+          "user_ticketing_restricted": false,
+          "user_department_restrict": false,
+          "user_travel_policy_group_id": 1,
+          "user_is_travel_policy_manager": false,
+          "user_is_travel_policy_acceptor": false,
+          "user_avia_travel_policy": 0,
+          "user_hotel_travel_policy": 0,
+          "user_train_travel_policy": 0,
+          "user_taxi_travel_policy": 0,
+          "user_acceptation_priority": 0,
+          "user_parent_id": 1,
+          "user_mark_to_delete": 0,
+          "user_access_granted": 1,
+          "user_approve_scheme_id": 1,
+          "user_employee_group": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_id": 1,
+          "user_disallow_cancel": 0,
+          "user_locale": "ru_RU",
+          "user_currency_id": 1,
+          "user_currency_code": "RUB",
+          "user_tab_num": "QA-001",
+          "user_guid": "00000000-0000-4000-8000-000000000001",
+          "user_phone_country_id": 1,
+          "user_formatted_phone_number": "",
+          "user_created_by": 0,
+          "user_can_edit": 1,
+          "user_can_use_mile_cards": 0,
+          "user_expenses_approve_scheme_id": 1,
+          "user_can_create_order": true,
+          "user_transfer_travel_policy": 0,
+          "user_private_order_user_id": 1,
+          "user_is_private_order": false,
+          "user_external_id": "mock-1",
+          "user_is_tenant_manager": false
+        }
+      ],
+      "totalUsers": 1
+    }
+  },
+  "getAirlineList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "airlines": [
+        {
+          "airline_id": 1,
+          "airline_code": "SU",
+          "airline_num_code": "555",
+          "airline_name": "Аэрофлот",
+          "airline_active": 1,
+          "airline_fullname": "Аэрофлот"
+        }
+      ]
+    }
+  },
+  "getCompanyAnalyticsList": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "analytics": [
+        {
+          "analytic_id": 1,
+          "analytic_company_id": 1,
+          "analytic_type": 1,
+          "analytic_active": true,
+          "analytic_name": "Проект",
+          "analytic_description": "",
+          "analytic_required": false,
+          "analytic_default_values": "",
+          "analytic_value_type": "",
+          "analytic_values": [
+            {
+              "id": 0,
+              "name": "Пример",
+              "user_id": 1,
+              "user_name": "Пример",
+              "by_default": false
+            }
+          ],
+          "analytic_cant_delete": false
+        }
+      ]
+    }
+  },
+  "getOrders": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "orders": [
+        {
+          "order_id": 1,
+          "order_date": "2026-12-01",
+          "order_approve_status": 2,
+          "order_is_approval_needed": false,
+          "order_company_id": 1,
+          "order_company_name": "Тестовая компания",
+          "order_author_name": "Анна Примерова",
+          "order_contact_name": "Анна Примерова",
+          "order_closed": false,
+          "order_deleted": false,
+          "order_total": 0,
+          "order_name": "Служебная поездка",
+          "order_cities": [
+            {
+              "city_name": "Казань"
+            }
+          ],
+          "order_start_date": "2026-12-01",
+          "order_end_date": "2026-12-03",
+          "is_vip_order": false,
+          "is_megavip_order": false,
+          "trip_request_employee_request_number": "",
+          "order_passengers": [
+            {
+              "user_first_name": "Анна",
+              "user_last_name": "Примерова",
+              "user_middle_name": "Ивановна",
+              "user_id": 1,
+              "user_sex": "F"
+            }
+          ],
+          "order_services": [
+            {
+              "service_id": 1,
+              "service_type": 1,
+              "service_status": 0
+            }
+          ],
+          "order_dialogs": [
+            {
+              "dialog_id": 1,
+              "message_count": 0,
+              "unread": false
+            }
+          ],
+          "order_analytics": [
+            {
+              "analytic_value": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "getOrdersApprovalInfo": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "orders": [
+        {
+          "orderId": 1,
+          "lastApprovalDate": "2026-12-01",
+          "places": [
+            {
+              "country": "Россия",
+              "city": "Казань",
+              "organisation": "Тестовая компания",
+              "purpose": "Встреча",
+              "transportPaymentMethod": "",
+              "accommodationPaymentMethod": ""
+            }
+          ],
+          "daysCount": 3,
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-03",
+          "selectedWeekendWorks": [
+            {
+              "date": "2026-12-01",
+              "reason": "",
+              "compensation": "",
+              "compensationName": "",
+              "restDay": "",
+              "userId": 0
+            }
+          ],
+          "totalTravelBudget": 0,
+          "departureCityName": "",
+          "users": [
+            {
+              "user_id": 1,
+              "user_tab_num": "QA-001",
+              "first_name": "Пример",
+              "last_name": "Пример",
+              "middle_name": "Пример"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "printOrderZip": {
+    "id": "{{body.id}}",
+    "result": {
+      "data": "{{zip}}",
+      "extension": "zip",
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB"
+    }
+  },
+  "printServiceZip": {
+    "id": "{{body.id}}",
+    "result": {
+      "data": "{{zip}}",
+      "extension": "zip",
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB"
+    }
+  },
+  "getUsersByTabNum": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "users": [
+        {
+          "user_id": 1,
+          "user_company_id": 1,
+          "company_name": "Тестовая компания",
+          "company_has_travelpolicy": 0,
+          "user_country_id": 1,
+          "user_login": "qa.mock",
+          "user_password": "",
+          "user_has_password": false,
+          "user_email": "qa@example.test",
+          "user_first_name": "Анна",
+          "user_middle_name": "Ивановна",
+          "user_last_name": "Примерова",
+          "user_first_name_lat": "Anna",
+          "user_last_name_lat": "Primerova",
+          "user_sex": "F",
+          "user_phone": "",
+          "user_fax": "",
+          "user_birthdate": "1990-04-15",
+          "user_birthplace": "Казань",
+          "user_order_confirm": false,
+          "user_approve": false,
+          "user_is_coordinator": false,
+          "user_is_main_coordinator": false,
+          "user_add_date": "2026-12-01",
+          "user_active": true,
+          "user_position": "Инженер",
+          "user_expire_date": "2030-01-01",
+          "user_creator": "",
+          "user_is_manager": false,
+          "user_is_approve_manager": false,
+          "user_is_main_manager": false,
+          "user_is_financier": false,
+          "user_is_1c_integration": false,
+          "user_is_for_subscription_fee": false,
+          "user_is_system_user": false,
+          "user_see_deleted": false,
+          "user_ticketing_restricted": false,
+          "user_department_restrict": false,
+          "user_travel_policy_group_id": 1,
+          "user_is_travel_policy_manager": false,
+          "user_is_travel_policy_acceptor": false,
+          "user_avia_travel_policy": 0,
+          "user_hotel_travel_policy": 0,
+          "user_train_travel_policy": 0,
+          "user_taxi_travel_policy": 0,
+          "user_acceptation_priority": 0,
+          "user_parent_id": 1,
+          "user_mark_to_delete": 0,
+          "user_access_granted": 1,
+          "user_approve_scheme_id": 1,
+          "user_employee_group": 1,
+          "employee_group_name": "Тестирование",
+          "employee_group_id": 1,
+          "user_disallow_cancel": 0,
+          "user_locale": "ru_RU",
+          "user_currency_id": 1,
+          "user_currency_code": "RUB",
+          "user_tab_num": "QA-001",
+          "user_guid": "00000000-0000-4000-8000-000000000001",
+          "user_phone_country_id": 1,
+          "user_formatted_phone_number": "",
+          "user_created_by": 0,
+          "user_can_edit": 1,
+          "user_can_use_mile_cards": 0,
+          "user_expenses_approve_scheme_id": 1,
+          "user_can_create_order": true,
+          "user_transfer_travel_policy": 0,
+          "user_private_order_user_id": 1,
+          "user_is_private_order": false,
+          "user_external_id": "mock-1",
+          "user_is_tenant_manager": false
+        }
+      ],
+      "totalUsers": 1
+    }
+  },
+  "getOrder": {
+    "id": "{{body.id}}",
+    "result": {
+      "result": true,
+      "error": "",
+      "error_code": "",
+      "locale": "ru_RU",
+      "currency_code": "RUB",
+      "orderDetailed": {
+        "order": {
+          "order_id": 1,
+          "order_company_id": 1,
+          "order_company_name": "Тестовая компания",
+          "order_author_id": 1,
+          "order_author_string": "",
+          "order_contact_person_id": 1,
+          "order_contact_person_string": "",
+          "order_date": "2026-12-01",
+          "order_update": "2026-12-01",
+          "order_close_date": "2026-12-01",
+          "order_start_date": "2026-12-01",
+          "order_end_date": "2026-12-03",
+          "order_payment": 0,
+          "order_description": "Служебная поездка",
+          "order_contact_phone": "",
+          "order_mark_to_delete": 0,
+          "order_enable_weekend_booking": false,
+          "order_has_preapproval": false,
+          "order_closed": 0,
+          "order_approve_initiator": 0,
+          "order_approve_status": 2,
+          "order_approve_initiator_comment": "",
+          "order_pre_approval_total_travel_budget": 0,
+          "order_pre_approval_budget_limit": 0,
+          "order_pre_approval_completed": 0,
+          "order_external_approval_status": 0
+        },
+        "order_has_violations": false,
+        "have_approval_schemes": false,
+        "avia_services": [
+          {
+            "travel_policy": [
+              {
+                "user_name": "Пример",
+                "user_id": "",
+                "place_id": 1,
+                "exceptions": [
+                  {
+                    "tp_name": "Стандарт",
+                    "message": ""
+                  }
+                ]
+              }
+            ],
+            "service_approval_status": 0,
+            "service_current_status": 0,
+            "service_id": 1,
+            "service_create_at": "",
+            "service_update_at": "2026-12-01",
+            "avia_service_id": 1,
+            "avia_service_date": "2026-12-01",
+            "avia_service_order_id": 1,
+            "avia_service_route": "",
+            "avia_service_route_departure": "",
+            "avia_service_route_arrival": "",
+            "avia_service_pnr": "",
+            "avia_service_booking_code": "",
+            "avia_service_class": "",
+            "avia_service_totalcost": 0.0,
+            "avia_service_ticketfare": 0.0,
+            "avia_service_tickettax": 0.0,
+            "avia_service_fee": 0,
+            "avia_service_return_fee": 0,
+            "avia_service_provider_fee": 0,
+            "avia_service_forced_exchange": 0,
+            "avia_service_is_charter": 0,
+            "total_price": 0.0,
+            "flight_info": [
+              {
+                "directions": [
+                  {
+                    "segments": [
+                      {
+                        "direction_id": 1,
+                        "segment_direction_id": 1,
+                        "segment_departure_airport": "",
+                        "segment_arrival_airport": "",
+                        "segment_arrival_time": "2026-12-01",
+                        "segment_departure_time": "2026-12-01",
+                        "segment_operating_airline": "",
+                        "segment_flight_number": "",
+                        "segment_class": "",
+                        "segment_aircraft_name": "Пример",
+                        "segment_departure_city_name": "Пример",
+                        "segment_arrival_city_name": "Пример",
+                        "segment_airline_name": "Пример"
+                      }
+                    ]
+                  }
+                ],
+                "last_ticket_date": "2026-12-01"
+              }
+            ]
+          }
+        ],
+        "avia_service_tickets": [
+          {
+            "avia_ticket_exchange_fee": 0,
+            "avia_ticket_exchange_penalty": 0,
+            "avia_ticket_return_penalty": 0,
+            "service_id": 1,
+            "avia_ticket_id": 1,
+            "avia_ticket_order_id": 1,
+            "avia_ticket_passenger_id": 1,
+            "avia_ticket_user_id": 1,
+            "avia_ticket_service_id": 1,
+            "avia_ticket_number": "",
+            "avia_ticket_totalcost": 0.0,
+            "avia_ticket_ticketfare": 0.0,
+            "avia_ticket_tickettax": 0.0,
+            "avia_ticket_penalty": 0,
+            "avia_ticket_fee": 0,
+            "avia_ticket_return_fee": 0,
+            "avia_ticket_provider_fee": 0,
+            "avia_ticket_status": "",
+            "passenger_first_name": "Пример",
+            "passenger_last_name": "Пример",
+            "passenger_middle_name": "Пример",
+            "passenger_doc_num": "",
+            "passenger_doc_type": "",
+            "passenger_birthdate": "2026-12-01",
+            "passenger_id": "",
+            "passenger_phone": "",
+            "passenger_email": "",
+            "passenger_nationality": "",
+            "passenger_birthplace": "",
+            "passenger_doc_country": "",
+            "avia_ticket_desc_arrival": "",
+            "avia_ticket_desc_arrival_date": "2026-12-01",
+            "avia_ticket_desc_class": "",
+            "avia_ticket_desc_departure": "",
+            "avia_ticket_desc_departure_date": "2026-12-01",
+            "avia_ticket_description": "",
+            "avia_ticket_base_ticket_id": 1,
+            "user_first_name": "Анна",
+            "user_middle_name": "Ивановна",
+            "user_last_name": "Примерова"
+          }
+        ],
+        "hotel_multi_services": [
+          {
+            "service_approval_status": 0,
+            "service_current_status": 0,
+            "service_id": 1,
+            "hotel_meal_descr": "",
+            "hotel_service_id": 1,
+            "hotel_service_date": "2026-12-01",
+            "hotel_service_order_id": 1,
+            "hotel_service_hotel_id": 1,
+            "hotel_service_room_name": "Пример",
+            "hotel_service_room_description": "",
+            "hotel_service_check_in_date": "2026-12-01",
+            "hotel_service_check_out_date": "2026-12-01",
+            "hotel_service_check_in_time": "2026-12-01",
+            "hotel_service_check_out_time": "2026-12-01",
+            "hotel_service_cancel_last_date": "2026-12-01",
+            "hotel_service_price": 0.0,
+            "hotel_service_fee": 0,
+            "hotel_service_penalty": 0,
+            "hotel_service_return_fee": 0,
+            "hotel_service_comment": "",
+            "hotel_multi_info": {
+              "hotel_id": 1,
+              "hotel_address": "",
+              "hotel_name": "Пример",
+              "hotel_check_in_time": "2026-12-01",
+              "hotel_check_out_time": "2026-12-01",
+              "hotel_phone": "",
+              "hotel_city": "",
+              "hotel_country": "",
+              "hotel_email": ""
+            },
+            "total_price": 0.0
+          }
+        ],
+        "hotel_multi_roomers": [
+          {
+            "hotel_roomer_id": 1,
+            "hotel_roomer_service_id": 1,
+            "hotel_roomer_order_id": 1,
+            "hotel_roomer_hotel_service_id": 1,
+            "hotel_roomer_person_id": 1,
+            "hotel_roomer_document_id": 1,
+            "hotel_roomer_first_name": "Пример",
+            "hotel_roomer_last_name": "Пример",
+            "hotel_roomer_user_first_name": "Пример",
+            "hotel_roomer_user_last_name": "Пример"
+          }
+        ],
+        "train_services": [
+          {
+            "service_approval_status": 0,
+            "service_current_status": 0,
+            "service_id": 1,
+            "class_service_descr": "",
+            "train_ufs_service_id": 1,
+            "train_ufs_service_date": "2026-12-01",
+            "train_ufs_service_route": "",
+            "train_ufs_service_pnr": "",
+            "train_ufs_service_totalcost": 0.0,
+            "train_ufs_service_fee": 0,
+            "train_ufs_service_fare": 0,
+            "train_ufs_service_tax": 0,
+            "train_ufs_service_penalty": 0,
+            "train_ufs_service_return_fee": 0,
+            "train_ufs_service_class": "",
+            "train_ufs_service_subclass": "",
+            "train_ufs_service_car": "",
+            "train_ufs_result_arrival_date": "2026-12-01",
+            "train_ufs_result_departure_date": "2026-12-01",
+            "train_ufs_result_train_code": "",
+            "train_ufs_result_category": "",
+            "train_ufs_result_carrier": "",
+            "total_price": 0.0
+          }
+        ],
+        "train_tickets": [
+          {
+            "train_ufs_ticket_order_id": 1,
+            "train_ufs_ticket_id": 1,
+            "train_ufs_ticket_passenger_id": 1,
+            "train_ufs_ticket_user_id": 1,
+            "train_ufs_ticket_service_id": 1,
+            "train_ufs_ticket_number": "",
+            "train_ufs_ticket_totalcost": 0.0,
+            "train_ufs_ticket_ticketfare": 0.0,
+            "train_ufs_ticket_tickettax": 0.0,
+            "train_ufs_ticket_return_fee": 0.0,
+            "train_ufs_ticket_status": 0,
+            "train_ufs_ticket_tariff": "",
+            "train_ufs_ticket_description": "",
+            "train_ufs_ticket_seat_id": "",
+            "train_ufs_ticket_is_refundable": 0,
+            "passenger_first_name": "Пример",
+            "passenger_last_name": "Пример",
+            "passenger_middle_name": "Пример",
+            "passenger_sex": "",
+            "passenger_doc_type": "",
+            "passenger_doc_num": "",
+            "passenger_doc_id": "",
+            "passenger_birthdate": "2026-12-01",
+            "service_id": 1
+          }
+        ],
+        "aeroexpress_services": [
+          {
+            "service_approval_status": 0,
+            "service_current_status": 0,
+            "service_id": 1,
+            "service_tariff_description": "",
+            "service_tariff_name": "Пример",
+            "aeroexpress_service_trip_date": "2026-12-01",
+            "aeroexpress_service_id": 1,
+            "aeroexpress_service_date": "2026-12-01",
+            "aeroexpress_service_order_id": 1,
+            "aeroexpress_service_route": "",
+            "aeroexpress_service_timelimit": "2026-12-01",
+            "aeroexpress_service_totalcost": 0.0,
+            "aeroexpress_service_tax": 0.0,
+            "aeroexpress_service_fee": 0.0,
+            "aeroexpress_service_return_fee": 0.0,
+            "total_price": 0.0
+          }
+        ],
+        "aeroexpress_tickets": [
+          {
+            "service_id": 1,
+            "user_birthdate": "1990-04-15",
+            "aeroexpress_ticket_user_id": 1,
+            "user_first_name": "Анна",
+            "user_middle_name": "Ивановна",
+            "user_last_name": "Примерова",
+            "aeroexpress_ticket_id": 1,
+            "aeroexpress_ticket_order_id": 1,
+            "aeroexpress_ticket_passenger_id": 1,
+            "aeroexpress_ticket_number": "",
+            "aeroexpress_ticket_totalcost": 0.0,
+            "aeroexpress_ticket_ticketfare": 0.0,
+            "aeroexpress_ticket_tickettax": 0.0,
+            "aeroexpress_ticket_return_fee": 0.0,
+            "aeroexpress_ticket_fee": 0.0,
+            "aeroexpress_ticket_status": 0,
+            "aeroexpress_ticket_description": "",
+            "aeroexpress_ticket_seat_id": 1,
+            "aeroexpress_ticket_trip_date": "2026-12-01"
+          }
+        ],
+        "arbitrary_services": [
+          {
+            "description": "",
+            "service_approval_status": 0,
+            "title": "",
+            "service_date": "2026-12-01",
+            "arbitrary_service_id": 1,
+            "arbitrary_service_date": "2026-12-01",
+            "arbitrary_service_order_id": 1,
+            "arbitrary_service_totalcost": 0.0,
+            "arbitrary_service_penalty": 0.0,
+            "arbitrary_service_fee": 0.0,
+            "arbitrary_service_return_fee": 0.0,
+            "arbitrary_service_provider_fee": 0.0,
+            "service_current_status": 0,
+            "arbitrary_service_comment": "",
+            "service_id": 1,
+            "total_price": 0.0
+          }
+        ],
+        "arbitrary_customers": [
+          {
+            "arbitrary_customer_id": 1,
+            "arbitrary_customer_order_id": 1,
+            "arbitrary_customer_service_id": 1,
+            "arbitrary_customer_user_id": 1,
+            "arbitrary_customer_first_name": "Пример",
+            "arbitrary_customer_last_name": "Пример",
+            "arbitrary_customer_totalcost": 0.0,
+            "arbitrary_customer_fare": 0.0,
+            "arbitrary_customer_fee": 0.0,
+            "arbitrary_customer_return_fee": 0.0,
+            "arbitrary_customer_provider_fee": 0.0,
+            "arbitrary_customer_penalty": 0.0,
+            "arbitrary_customer_status": 0,
+            "arbitrary_customer_description": "",
+            "service_id": 1
+          }
+        ],
+        "transfer_services": [
+          {
+            "service_approval_status": 0,
+            "service_id": 1,
+            "transfer_route_name": "Пример",
+            "transfer_route_start_name": "Пример",
+            "transfer_route_finish_name": "Пример",
+            "capacity": 0,
+            "rent_duration": "",
+            "transfer_service_param_departure": "",
+            "transfer_service_param_arrival": "",
+            "transfer_service_param_class": "",
+            "transfer_service_param_departure_date": "2026-12-01",
+            "transfer_service_param_arrival_date": "2026-12-01",
+            "transfer_service_param_passenger": "",
+            "transfer_service_id": 1,
+            "transfer_service_type": 1,
+            "transfer_service_order_id": 1,
+            "transfer_service_date": "2026-12-01",
+            "transfer_service_total_price": 0.0,
+            "transfer_service_ext_service_id": 1,
+            "transfer_service_fee": 0.0,
+            "transfer_service_return_fee": 0.0,
+            "transfer_service_penalty": 0.0,
+            "total_price": 0.0
+          }
+        ],
+        "transfer_customers": [
+          {
+            "transfer_customer_id": "",
+            "transfer_customer_order_id": "",
+            "transfer_customer_service_id": "",
+            "transfer_customer_user_id": "",
+            "transfer_customer_first_name": "Пример",
+            "transfer_customer_last_name": "Пример",
+            "transfer_customer_description": "",
+            "transfer_customer_totalcost": 0.0,
+            "transfer_customer_fee": 0.0,
+            "transfer_customer_penalty": 0.0,
+            "transfer_customer_return_fee": 0.0,
+            "service_id": ""
+          }
+        ],
+        "taxi_services": [
+          {
+            "service_id": 1,
+            "service_current_status": 0,
+            "service_approval_status": 0,
+            "taxi_service_id": 1,
+            "taxi_service_date": "2026-12-01",
+            "taxi_service_order_id": 1,
+            "taxi_service_total": 0.0,
+            "taxi_service_price": 0.0,
+            "taxi_service_fee": 0.0,
+            "taxi_service_return_fee": 0.0,
+            "taxi_service_penalty": 0.0,
+            "taxi_service_from": "",
+            "taxi_service_to": "",
+            "taxi_service_start_date": "",
+            "taxi_service_end_date": "2026-12-03",
+            "taxi_service_class": ""
+          }
+        ],
+        "taxi_customers": [
+          {
+            "user_first_name": "Анна",
+            "user_last_name": "Примерова",
+            "user_middle_name": "Ивановна",
+            "user_birthdate": "1990-04-15",
+            "user_sex": "F",
+            "service_id": 1,
+            "taxi_customer_id": 1,
+            "taxi_customer_service_id": 1,
+            "taxi_customer_order_id": 1,
+            "taxi_customer_user_id": 1,
+            "taxi_customer_description": ""
+          }
+        ],
+        "bus_services": [
+          {
+            "service_approval_status": 0,
+            "service_current_status": 0,
+            "service_id": 1,
+            "bus_result_from": "",
+            "bus_result_from_address": "",
+            "bus_result_to": "",
+            "bus_result_to_address": "",
+            "bus_result_race_number": "",
+            "bus_result_departure_date": "2026-12-01",
+            "bus_result_arrival_date": "2026-12-01",
+            "bus_result_duration": 0.0,
+            "service_city_from": "",
+            "service_city_to": "",
+            "bus_service_id": 1,
+            "bus_service_order_id": 1,
+            "bus_service_race_name": "Пример",
+            "bus_service_carrier": "",
+            "bus_service_total_cost": 0.0,
+            "bus_service_tax": 0.0,
+            "bus_service_fare": 0.0,
+            "bus_service_penalty": 0.0,
+            "bus_service_fee": 0.0,
+            "bus_service_return_fee": 0.0,
+            "bus_service_arbitrary_base_ticket_id": 1,
+            "bus_service_arbitrary_base_order_id": 1,
+            "bus_service_created_at": "",
+            "bus_service_updated_at": "2026-12-01",
+            "total_price": 0.0
+          }
+        ],
+        "bus_tickets": [
+          {
+            "passenger_first_name": "Пример",
+            "passenger_last_name": "Пример",
+            "passenger_middle_name": "Пример",
+            "passenger_gender": "",
+            "bus_ticket_id": 1,
+            "bus_ticket_order_id": 1,
+            "bus_ticket_passenger_id": 1,
+            "bus_ticket_user_id": 1,
+            "bus_ticket_service_id": 1,
+            "bus_ticket_passenger_age": 0,
+            "bus_ticket_number": "",
+            "bus_ticket_total_cost": 0.0,
+            "bus_ticket_fare": 0.0,
+            "bus_ticket_tax": 0.0,
+            "bus_ticket_penalty": 0.0,
+            "bus_ticket_fee": 0.0,
+            "bus_ticket_return_fee": 0.0,
+            "bus_ticket_status": 0,
+            "bus_ticket_description": "",
+            "bus_ticket_seat_number": ""
+          }
+        ],
+        "vip_hall_services": [
+          {
+            "service_approval_status": 0,
+            "service_current_status": 0,
+            "service_id": 1,
+            "service_name": "Business Lounge",
+            "service_category": "",
+            "service_direction": "",
+            "service_flight_type": "",
+            "service_timelimit": "2026-12-01",
+            "airport_name": "Пример",
+            "city_name": "Казань",
+            "country_name": "Пример",
+            "vip_hall_service_id": 1,
+            "vip_hall_service_order_id": 0.0,
+            "vip_hall_service_cost": 0.0,
+            "vip_hall_service_fee": 0.0,
+            "vip_hall_service_return_fee": 0.0,
+            "vip_hall_service_penalty": 0.0,
+            "vip_hall_service_flight_number": "",
+            "vip_hall_service_flight_origin": "",
+            "vip_hall_service_flight_destination": "",
+            "vip_hall_service_special_conditions": "",
+            "vip_hall_service_flight_datetime": "2026-12-01",
+            "vip_hall_service_created_at": "",
+            "vip_hall_service_updated_at": "2026-12-01",
+            "total_price": 0.0
+          }
+        ],
+        "vip_hall_customers": [
+          {
+            "service_id": 1,
+            "passenger_first_name": "Пример",
+            "passenger_last_name": "Пример",
+            "passenger_middle_name": "Пример",
+            "passenger_gender": "",
+            "vip_hall_ticket_id": 1,
+            "vip_hall_ticket_order_id": 1,
+            "vip_hall_ticket_service_id": 1,
+            "vip_hall_ticket_passenger_id": 1,
+            "vip_hall_ticket_user_id": 1,
+            "vip_hall_ticket_status": 0,
+            "vip_hall_ticket_description": "",
+            "vip_hall_ticket_cost": 0.0,
+            "vip_hall_ticket_fee": 0.0,
+            "vip_hall_ticket_return_fee": 0.0,
+            "vip_hall_ticket_penalty": 0.0,
+            "vip_hall_ticket_created_at": "",
+            "vip_hall_ticket_updated_at": "2026-12-01"
+          }
+        ],
+        "history": [
+          {
+            "order_history_id": 1,
+            "order_history_order_id": 1,
+            "order_history_update_time": "2026-12-01",
+            "user_first_name": "Анна",
+            "user_middle_name": "Ивановна",
+            "user_last_name": "Примерова",
+            "order_history_description": "",
+            "order_history_operation": ""
+          }
+        ],
+        "documents": [
+          {
+            "document_id": 1,
+            "document_user_id": 1,
+            "document_active": 1,
+            "document_type": "I",
+            "document_no": "TEST001",
+            "document_date_of_expiry": "2030-01-01",
+            "document_country_id": 1,
+            "document_add_date": "2026-12-01",
+            "document_date_of_issue": "2026-12-01",
+            "document_issued_by": "",
+            "document_first_name": "ANNA",
+            "document_last_name": "PRIMEROVA",
+            "document_middle_name": "IVANOVNA"
+          }
+        ],
+        "service_files": [
+          {
+            "service_file_id": 1,
+            "service_file_date": "2026-12-01",
+            "service_file_type": "",
+            "service_file_service_id": 1,
+            "service_file_name": "Пример",
+            "service_file_filename": "Пример",
+            "service_file_mark_to_delete": 0
+          }
+        ],
+        "order_files": [
+          {
+            "order_file_id": 1,
+            "order_file_date": "2026-12-01",
+            "order_file_type": "",
+            "order_file_order_id": 1,
+            "order_file_name": "Пример",
+            "order_file_filename": "Пример",
+            "order_file_mark_to_delete": 0
+          }
+        ],
+        "order_city": "",
+        "taxi_vouchers": [
+          {
+            "taxi_voucher_id": 1,
+            "taxi_voucher_date": "2026-12-01",
+            "taxi_voucher_order_id": 1,
+            "taxi_voucher_user_id": 1,
+            "taxi_voucher_summ": "",
+            "taxi_voucher_date_from": "2026-12-01",
+            "taxi_voucher_date_to": "2026-12-01",
+            "taxi_voucher_car_class": "",
+            "taxi_voucher_active": 1,
+            "taxi_voucher_used_amount": "",
+            "taxi_voucher_rides_amount": 0,
+            "taxi_voucher_rides_limit": 0,
+            "taxi_voucher_approval_status": ""
+          }
+        ],
+        "accounting_docs": [
+          {
+            "accounting_docs_id": 1,
+            "accounting_doc_name": "Пример",
+            "accounting_doc_type": "",
+            "accounting_doc_created_at": "",
+            "accounting_docs_fname": "Пример"
+          }
+        ],
+        "card": {
+          "card_id": 1,
+          "card_number": "",
+          "card_exp_date": "2026-12-01",
+          "card_holder": ""
+        },
+        "order_places": [
+          {
+            "id": 0,
+            "order_id": 1,
+            "start_date": "2026-12-01",
+            "end_date": "2026-12-03",
+            "destination_city_id": 1,
+            "destination_city_name": "Пример",
+            "destination_country_code": "",
+            "destination_country_name": "Пример",
+            "trip_purpose": ""
+          }
+        ],
+        "order_weekend_works_selected": [
+          {
+            "date": "2026-12-01",
+            "reason": "",
+            "compensation": "",
+            "compensation_name": "Пример",
+            "rest_day": "",
+            "user_id": ""
+          }
+        ],
+        "analytics": [
+          {
+            "order_id": 1,
+            "analytic_id": 1,
+            "order_analytic_value": "",
+            "analytic_active": 1,
+            "analytic_name": "Проект",
+            "analytic_description": ""
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { responses as testResponses } from "./responses.mjs";
 import { contracts } from "./contracts.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -253,6 +254,16 @@ try {
   );
   assert.deepEqual(await (await post(url, { id: 8 })).json(), { ok: true });
   await contracts({ call, sid, send, post, snapshot, rpc, ping });
+  await testResponses({
+    post,
+    send,
+    read,
+    root,
+    rpc,
+    snapshot,
+    recorded,
+    call,
+  });
   await send("log/clear");
   assert.equal((await snapshot()).history.length, 0);
   await set("", "static", { status: 409, body: "mock" }, "save");

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ResponseOptions from "./ResponseOptions.vue";
 const props = defineProps<{ cmd: any; modes: string[]; labels: any }>();
 const condition = () => ({ source: "query", field: "test", equalsValue: "1" });
 function add() {
@@ -7,7 +8,7 @@ function add() {
     name: "Правило " + (rules.length + 1),
     when: [condition()],
     response: {
-      ...props.cmd.default,
+      ...JSON.parse(JSON.stringify(props.cmd.default)),
       mode: "static",
       status: 503,
       body: '{"error":"test"}',
@@ -45,6 +46,10 @@ function add() {
     <select v-model="r.response.mode">
       <option v-for="m in modes" :value="m">{{ labels[m] }}</option>
     </select>
+    <ResponseOptions
+      :reply="r.response"
+      :method="modes.includes('happy') ? cmd.method : undefined"
+    />
     <template v-if="['static', 'template'].includes(r.response.mode)">
       <label>HTTP<input type="number" v-model="r.response.status" /></label>
       <label>Content-Type<input v-model="r.response.type" /></label>

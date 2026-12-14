@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ResponseOptions from "./ResponseOptions.vue";
 import { computed, ref } from "vue";
 const props = defineProps<{
   port: number;
@@ -19,7 +20,7 @@ const run = (p: any) =>
 function step(c = commands.value[0]) {
   return {
     key: c.key,
-    response: { ...c.default },
+    response: JSON.parse(JSON.stringify(c.default)),
     count: 1,
     chance: 100,
     jitter: 0,
@@ -178,6 +179,15 @@ const status = {
             {{ labels[m] }}
           </option>
         </select>
+        <ResponseOptions
+          @change-mode="s.disconnect = false"
+          :reply="s.response"
+          :method="
+            modes(commands.find((c) => c.key === s.key)).includes('happy')
+              ? commands.find((c) => c.key === s.key).method
+              : undefined
+          "
+        />
         <div class="grid">
           <label
             >Вызовов<input type="number" min="1" v-model="s.count"
@@ -200,6 +210,7 @@ const status = {
           /></label>
         </div>
         <template v-if="['template', 'static'].includes(s.response.mode)">
+          <label>Content-Type<input v-model="s.response.type" /></label>
           <label>HTTP<input type="number" v-model="s.response.status" /></label
           ><textarea rows="4" v-model="s.response.body" />
         </template>

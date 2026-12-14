@@ -28,6 +28,8 @@ partial class Trivio : IProvider
         string Field(string key) => p?[key] is JsonValue v && v.TryGetValue<string>(out var value) ? value : "";
         Answer Result(JsonObject data, string code = "", string error = "")
         {
+            if (code == "" && reply.Mode == "happy")
+                return TrivioExamples.Render(method, reply, request, data, trace);
             data["result"] = code == "";
             data["error"] = error;
             data["error_code"] = code;
@@ -74,7 +76,12 @@ partial class Trivio : IProvider
         trace.Add(current.Once ? "Одноразовый токен погашен" : $"TTL продлён на {current.Ttl} с");
         try
         {
-            return Result(Dispatch(method, p!, data, trace));
+            if (reply.Mode == "happy" && method is not ("printOrderZip" or "printServiceZip"))
+            {
+                trace.Add("Сессия проверена, бизнес-данные не изменяются");
+                return Result(new());
+            }
+            return Result(Dispatch(method, p!, reply.Mode == "happy" ? new JsonObject() : data, trace));
         }
         catch (BusinessError e) { return Result(new(), e.Code, e.Message); }
     }
