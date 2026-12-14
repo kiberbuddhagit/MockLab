@@ -1,0 +1,62 @@
+name: Publish MockLab v0.1.0 from CI run 1
+on:
+  push:
+    branches: [release/publish-ci-49256778368]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: 180ee56a5269a0f1b00575a6d8c298ddfbf172d0
+      TAG: v0.1.0
+    steps:
+      - name: Check source, releases and tags
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/49256778368" | jq -e --arg sha "$SOURCE_SHA" '.head_sha==$sha and .conclusion=="success" and .head_branch=="main"'
+          gh release list --limit 10
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" | jq -e --arg ref "refs/tags/$TAG" 'all(.[]; .ref != $ref)'
+          gh release list --limit 100 --json tagName | jq -e --arg tag "$TAG" 'all(.[]; .tagName!=$tag)'
+      - name: Verify the two original GitHub Actions archives
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/artifacts/16736301843/zip" > win.zip
+          gh api "repos/$GH_REPO/actions/artifacts/16735824011/zip" > linux.zip
+          echo '31b721f35488940337973133de11f0a1076b0d41cf394c8e30d6137ada1452c0  win.zip' | sha256sum -c
+          echo 'a2093adff095079c4690036b088e3f84ec93fcc9fb984f7824fad0fde7b4fa31  linux.zip' | sha256sum -c
+          unzip win.zip MockLab-win-x64.zip
+          unzip linux.zip MockLab-linux-x64.tar.gz
+          unzip -t MockLab-win-x64.zip
+          tar -tzf MockLab-linux-x64.tar.gz | grep -Fx MockLab
+          sha256sum MockLab-win-x64.zip MockLab-linux-x64.tar.gz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Stage and publish the verified distributions
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'END'
+          Первый выпуск MockLab для тестирования HTTP-интеграций и Directum RX.
+
+          - Веб-панель с журналом запросов и ответов, объяснением выбора правил и повтором вызовов.
+          - Сценарии с задержками, ошибками, потерей ответа после записи и снимками состояния.
+          - Тестовый профиль Trivio с 35 операциями и упрощённой бизнес-логикой.
+
+          **Запуск** — распакуйте архив для своей ОС и запустите `MockLab.exe` или `./MockLab`. Панель откроется по адресу http://127.0.0.1:8500/. Используйте синтетические данные и изолированную тестовую сеть.
+
+          [Первый прогон RX](https://github.com/kiberbuddhagit/MockLab/blob/v0.1.0/docs/RX.md) · [Сценарии и ограничения](https://github.com/kiberbuddhagit/MockLab/blob/v0.1.0/docs/SCENARIOS.md) · [Сборка и тесты](https://github.com/kiberbuddhagit/MockLab/actions/runs/49256778368)
+          END
+          gh release create "$TAG" --target "$SOURCE_SHA" --title "MockLab $TAG" --notes-file notes.md --draft MockLab-win-x64.zip MockLab-linux-x64.tar.gz SHA256SUMS.txt
+          gh release edit "$TAG" --draft=false
+      - name: Verify published tag and re-download both assets
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --json url,isDraft,assets | jq -e '(.isDraft==false) and (.assets|length==3)'
+          test "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" = "$SOURCE_SHA"
+          gh release download "$TAG" --dir verify
+          cd verify
+          sha256sum -c ../SHA256SUMS.txt
+          cmp SHA256SUMS.txt ../SHA256SUMS.txt
