@@ -3,10 +3,10 @@ using System.Text.Json.Nodes;
 
 record Session(string Token, string Login, DateTimeOffset Expires, int Ttl, bool Once, int Calls = 0);
 
-class Trivio : IProvider
+partial class Trivio : IProvider
 {
     public const string Path = "/api/clientapi/json";
-    public static readonly string[] Methods = ["getSession", "getCountryList", "groupsList", "setUser", "getUser"];
+    public static readonly string[] Methods = ["getSession", "setUser", "sendSetPasswordEmail", "cloneUser", "attachUser", "getCountryList", "getTravelPolicyList", "setGroup", "groupsList", "addUserToGroup", "detachUser", "getDocumentList", "setDocument", "setCard", "setCompanyAnalytic", "setAnalyticMass", "setApprovalScheme", "setOrderWithCityRestrictions", "closeOrder", "setOrderPassengers", "setOrderApprove", "isPreApprovalNeeded", "getOrderApprovalStatus", "getApprovalSchemesList", "getUser", "getUsers", "getUserList", "getAirlineList", "getCompanyAnalyticsList", "getOrders", "getOrdersApprovalInfo", "printOrderZip", "printServiceZip", "getUsersByTabNum", "getOrder"];
     public string[] Operations => Methods;
     readonly Dictionary<int, JsonObject> users = new();
     int sequence;
@@ -72,42 +72,10 @@ class Trivio : IProvider
         };
 
         trace.Add(current.Once ? "Одноразовый токен погашен" : $"TTL продлён на {current.Ttl} с");
-        if (method == "setUser")
+        try
         {
-            if (p?["user"] is not JsonObject user) return Result(new(), "BAD_USER", "Ожидается params.user");
-            if (!int.TryParse(user["user_id"]?.ToString() ?? "0", out var uid) || uid < 0)
-                return Result(new(), "BAD_USER", "Некорректный user_id");
-            if (uid == 0) uid = ++sequence;
-            else if (!users.ContainsKey(uid)) return Result(new(), "USER_NOT_FOUND", "Нет сотрудника");
-            var saved = users.GetValueOrDefault(uid) ?? new JsonObject();
-            foreach (var pair in user) saved[pair.Key] = pair.Value?.DeepClone();
-            saved["user_id"] = uid;
-            users[uid] = saved;
-            trace.Add($"Записан сотрудник #{uid}");
-            return Result(new() { ["user"] = saved.DeepClone() });
+            return Result(Dispatch(method, p!, data, trace));
         }
-        if (method == "getUser")
-        {
-            if (!int.TryParse(p?["userId"]?.ToString(), out var uid) || !users.TryGetValue(uid, out var saved))
-                return Result(new(), "USER_NOT_FOUND", "Нет сотрудника");
-            return Result(new() { ["user"] = saved.DeepClone() });
-        }
-        var collection = method == "groupsList" ? "groups" : "countries";
-        if (data[collection] is JsonArray rows)
-        {
-            trace.Add($"Коллекция {collection}, строк {rows.Count}");
-            return Result(new() { [collection] = rows.DeepClone() });
-        }
-        if (method == "groupsList") return Result(new() { ["groups"] = new JsonArray() });
-        return Result(new()
-        {
-            ["countries"] = new JsonArray(new JsonObject
-            {
-                ["country_id"] = 1,
-                ["country_code"] = "RU",
-                ["country_code_iso3"] = "RUS",
-                ["country_name"] = "Россия"
-            })
-        });
+        catch (BusinessError e) { return Result(new(), e.Code, e.Message); }
     }
 }

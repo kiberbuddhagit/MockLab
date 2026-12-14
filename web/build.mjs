@@ -5,7 +5,9 @@ import {zipSync} from 'fflate'
 import {build} from 'vite'
 
 await build({root:'web'})
-for(const rid of ['linux-x64','win-x64']){
+const targets=['linux-x64','win-x64']
+if(process.argv[2] && !targets.includes(process.argv[2])) throw Error('Unsupported RID')
+for(const rid of process.argv[2] ? [process.argv[2]] : targets){
   const dir='artifacts/'+rid
   const bundle='artifacts/MockLab-'+rid
   // Only clear compiler output. Never delete an existing tester's data directory.

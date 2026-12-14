@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http.Features;
 
-class Engine
+partial class Engine
 {
     readonly Store store;
     readonly object gate = new();
@@ -26,6 +26,10 @@ class Engine
         lock (gate) return new
         {
             services = Listeners,
+            operations = Trivio.Methods,
+            plans = config.Plans.ToArray(),
+            runs = runs.Values.ToArray(),
+            snapshots = snapshots.Keys.Select(k => new { port = k.Item1, name = k.Item2 }).ToArray(),
             commands = config.Commands.ToArray(),
             history = Journal.List(),
             sessions = providers.SelectMany(x => x.Value.Active().Select(s => new { port = x.Key, s.Token, s.Login, s.Expires, s.Once, s.Calls })).ToArray()
@@ -118,7 +122,7 @@ class Engine
             var index = config.Commands.FindIndex(x => x.Key == c.Key);
             switch (action)
             {
-                case "delete" when index >= 0 && !BuiltIn(c, service): config.Commands.RemoveAt(index); break;
+                case "delete" when index >= 0 && !BuiltIn(c, service) && !config.Plans.Any(p => p.Steps.Any(s => s.Key == c.Key)): config.Commands.RemoveAt(index); break;
                 case "next" when index >= 0: config.Commands[index] = config.Commands[index] with { Next = c.Default }; break;
                 case "save" when index >= 0: config.Commands[index] = c with { Next = null }; break;
                 case "add" when index < 0: config.Commands.Add(c with { Next = null }); break;
@@ -148,12 +152,19 @@ class Engine
         var input = new Input(req, raw, json, data);
         var r = cmd.Default;
         var why = "Постоянный ответ";
+        bool disconnect = false;
         if (cmd.Next != null)
         {
             why = "Разовое правило погашено, условия пропущены";
             r = cmd.Next;
             config.Commands[config.Commands.IndexOf(cmd)] = cmd with { Next = null };
             store.Save(config);
+        }
+        else if (Advance(cmd, req, trace, out var label) is Step step)
+        {
+            r = step.Response;
+            why = label;
+            disconnect = step.Disconnect;
         }
         else foreach (var rule in cmd.Rules ?? [])
         {
@@ -180,6 +191,11 @@ class Engine
             "template" => new Answer(input.Render(JsonNode.Parse(r.Body))?.ToJsonString() ?? "null", "Шаблон", r.Status, r.Type),
             _ => providers[port].Execute(method, (JsonObject)json!, r, host, data, trace)
         };
+        if (disconnect && answer.Outcome == "OK")
+        {
+            trace.Add("Операция выполнена, ответ отброшен по сценарию");
+            answer = new Answer("", "Разрыв после выполнения", 0);
+        }
         return (r, answer, cmd.Method == "" ? cmd.Key : cmd.Method, why);
     }
 

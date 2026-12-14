@@ -1,3 +1,4 @@
+import { contracts } from "./contracts.mjs";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -123,7 +124,16 @@ try {
     assert.equal(res.status, 200, path);
     return res;
   };
-  const last = async () => (await snapshot()).history[0];
+  // Response bytes may arrive before the server publishes the completed exchange.
+  const recorded = async (predicate) => {
+    for (let i = 0; i < 100; i++) {
+      const entry = (await snapshot()).history.find(predicate);
+      if (entry) return entry;
+      await wait(20);
+    }
+    assert.fail("Journal entry not recorded");
+  };
+  const existing = new Set((await snapshot()).history.map((e) => e.id));
   const secret = JSON.stringify({
     id: "job-5",
     method: "getSession",
@@ -136,7 +146,12 @@ try {
   });
   const authText = await auth.text();
   const sid = JSON.parse(authText).result.session.session_id;
-  const key = (await last()).id;
+  const key = (
+    await recorded(
+      (e) =>
+        e.command === "getSession" && !existing.has(e.id) && e.outcome === "OK",
+    )
+  ).id;
   const safe = await read("log/" + key);
   for (const s of ["fake-secret", sid, "hidden-value"])
     assert.ok(!JSON.stringify(safe).includes(s));
@@ -226,7 +241,7 @@ try {
       nested: { ok: true },
     },
   );
-  assert.ok((await last()).reason.includes("rx"));
+  await recorded((e) => e.reason.includes("rx"));
   assert.deepEqual(
     await (
       await fetch(url, {
@@ -237,6 +252,7 @@ try {
     { value: "Sort" },
   );
   assert.deepEqual(await (await post(url, { id: 8 })).json(), { ok: true });
+  await contracts({ call, sid, send, post, snapshot, rpc, ping });
   await send("log/clear");
   assert.equal((await snapshot()).history.length, 0);
   await set("", "static", { status: 409, body: "mock" }, "save");

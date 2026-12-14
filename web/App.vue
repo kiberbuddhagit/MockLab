@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import Scenarios from "./Scenarios.vue";
 import Journal from "./Journal.vue";
 import Rules from "./Rules.vue";
-const tabs = ["Команды", "Сессии", "Журнал", "Сервисы", "Данные"];
+const tabs = ["Команды", "Сессии", "Журнал", "Сервисы", "Данные", "Сценарии"];
 const labels = {
   template: "JSON-шаблон",
   normal: "Штатный ответ",
@@ -63,7 +64,7 @@ const builtin = (c) =>
   isTrivio.value &&
   c.path === "/api/clientapi/json" &&
   c.verb === "POST" &&
-  ["getSession", "groupsList", "getCountryList"].includes(c.method);
+  (state.value.operations || []).includes(c.method);
 function modes(c) {
   return [
     ...(builtin(c)
@@ -352,6 +353,15 @@ function copy(c) {
         </button>
       </article></template
     >
+    <Scenarios
+      v-if="tab === 5"
+      :key="port"
+      :port="port"
+      :state="state"
+      :labels="labels"
+      :modes="modes"
+      @refresh="refresh"
+    />
     <Journal
       v-if="tab === 2"
       :key="port"
@@ -365,8 +375,9 @@ function copy(c) {
         Используйте синтетические данные.
       </p>
       <p v-if="isTrivio">
-        Массивы countries и groups заменяют соответствующие справочники Trivio.
-        Удалите ключ для возврата к встроенному ответу.
+        Для полной замены профиля и проверки обязательных полей добавьте
+        "strictUsers": true. Массивы countries и groups заменяют соответствующие
+        справочники Trivio. Удалите ключ для возврата к встроенному ответу.
       </p>
       <textarea style="width: 100%" rows="14" v-model="dataText"></textarea>
       <button class="primary" @click="saveData">Сохранить данные</button>

@@ -7,7 +7,7 @@ record Exchange(Entry Entry, string Verb, string Target, Dictionary<string, stri
     string RequestBody, Dictionary<string, string[]> ResponseHeaders, string ResponseBody,
     string[] Trace, bool Base64, bool Replay)
 {
-    static readonly Regex Sensitive = new("pass|pwd|token|secret|auth|cookie|session[_-]?id|key|credential|signature|bearer|парол|email|phone|passport|user_.*name|user_login|^login$|referer",
+    static readonly Regex Sensitive = new("pass|pwd|token|secret|auth|cookie|session[_-]?id|key|credential|signature|bearer|парол|email|phone|passport|user_.*name|user_login|document_no|documentno|user_birthdate|cardnumber|user_tab_num|^login$|referer",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static Dictionary<string, string[]> Filter(Dictionary<string, string[]> headers) =>
         headers.ToDictionary(x => x.Key, x => Sensitive.IsMatch(x.Key) ? new[] { "•••" } : x.Value);

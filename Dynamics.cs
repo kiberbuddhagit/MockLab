@@ -10,6 +10,7 @@ interface IProvider
     string[] Operations { get; }
     Answer Execute(string method, JsonObject request, Reply reply, string host, JsonObject data, List<string> trace);
     IEnumerable<Session> Active();
+    IProvider Copy();
     void Revoke(string token);
 }
 

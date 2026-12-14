@@ -13,6 +13,7 @@ record Answer(string Body, string Outcome = "OK", int Status = 200, string Type 
 
 class Configuration
 {
+    public List<Scenario> Plans { get; set; } = new();
     public int Version { get; set; }
     public Dictionary<int, System.Text.Json.Nodes.JsonObject> Data { get; set; } = new();
     public List<Service> Services { get; set; } = [new("Trivio", 8501, Provider: "trivio"), new("HTTP", 8502)];
@@ -46,9 +47,13 @@ class Store
         if (cfg.Version == 0)
         {
             cfg.Services = cfg.Services.Select(s => s.Port == 8501 ? s with { Provider = "trivio" } : s).ToList();
-            foreach (var c in Engine.Seeds(8501))
-                if (!cfg.Commands.Any(x => x.Key == c.Key)) cfg.Commands.Add(c);
-            cfg.Version = 1;
+        }
+        if (cfg.Version < 2)
+        {
+            foreach (var port in cfg.Services.Where(s => s.Provider == "trivio").Select(s => s.Port))
+                foreach (var c in Engine.Seeds(port))
+                    if (!cfg.Commands.Any(x => x.Key == c.Key)) cfg.Commands.Add(c);
+            cfg.Version = 2;
             Save(cfg);
         }
         return cfg;
