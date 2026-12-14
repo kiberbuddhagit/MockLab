@@ -4,7 +4,117 @@ import { ref, computed } from "vue";
 import Scenarios from "./Scenarios.vue";
 import Journal from "./Journal.vue";
 import Rules from "./Rules.vue";
-const tabs = ["Команды", "Сессии", "Журнал", "Сервисы", "Данные", "Сценарии"];
+import {
+  FlaskConical,
+  Layers3,
+  Download,
+  Upload,
+  History,
+  Plus,
+  Search,
+  Database,
+  Workflow,
+  KeyRound,
+  Globe,
+  FileCode2,
+  X,
+  Copy,
+  ArrowLeft,
+  Settings2,
+} from "lucide-vue-next";
+import MethodList from "./MethodList.vue";
+import Choose from "./choose.vue";
+import ImportSpec from "./Import.vue";
+import Fixtures from "./Fixtures.vue";
+import requests from "./requests.json";
+import { verbs, pretty } from "./openapi.mjs";
+import "./theme.css";
+const tabs = ["Методы", "Сессии", "История", "Профили", "Данные", "Сценарии"];
+const menu = [
+  [0, Layers3],
+  [5, Workflow],
+  [1, KeyRound],
+  [4, Database],
+  [3, Settings2],
+];
+const layer = ref(""),
+  editor = ref(0),
+  original = ref(""),
+  files = ref();
+const all = computed(() =>
+  state.value.commands.filter((c) => c.port === port.value),
+);
+const baseUrl = computed(
+  () =>
+    "http://" + (live.value?.lan ? host.value : "127.0.0.1") + ":" + port.value,
+);
+function go(i) {
+  close();
+  tab.value = i;
+  if (i === 4) loadData();
+}
+function changeProfile() {
+  localStorage.setItem("port", String(port.value));
+  query.value = "";
+  host.value = "127.0.0.1";
+  go(0);
+}
+function createService() {
+  service.value = {
+    provider: "http",
+    name: "",
+    port: Math.max(...state.value.services.map((s) => s.port)) + 1,
+    enabled: true,
+    lan: false,
+    routeHost: "",
+  };
+  adding.value = true;
+}
+function fromTrivio(method) {
+  edit();
+  let path = "/api/clientapi/json";
+  const conflict = (p) =>
+    all.value.some(
+      (c) => c.verb === "POST" && c.method === method && c.path === p,
+    );
+  for (let n = 2; conflict(path); n++) path = "/api/clientapi/json/" + n;
+  Object.assign(draft.value, {
+    verb: "POST",
+    path,
+    method,
+    trivioContract: true,
+    requestExample: pretty(requests[method]),
+    default: defaults("happy"),
+  });
+}
+function saveCommand() {
+  const c = draft.value;
+  if (!c.path.startsWith("/") || /[?#\s]/.test(c.path)) {
+    message.value = "Укажите путь без домена, пробелов и параметров запроса.";
+    return;
+  }
+  if (
+    all.value.some(
+      (x) =>
+        x.key !== original.value &&
+        x.verb === c.verb &&
+        x.path === c.path &&
+        x.method === c.method,
+    )
+  ) {
+    message.value = "Этот маршрут уже занят. Измените путь или глагол.";
+    return;
+  }
+  if (adding.value) post("commands/add", c);
+  else post("replace", { original: original.value, command: c });
+}
+function importedRoutes(n) {
+  close();
+  query.value = "";
+  refresh();
+  message.value = "Добавлено методов · " + n;
+}
+
 const labels = {
   happy: "Happy path · Trivio",
   template: "JSON-шаблон",
@@ -23,7 +133,7 @@ const state = ref<any>({
   sessions: [],
 });
 const active = ref<any[]>([]),
-  port = ref(8501),
+  port = ref(Number(localStorage.getItem("port")) || 8501),
   tab = ref(0),
   query = ref("");
 const draft = ref<any>(),
@@ -38,7 +148,7 @@ const commands = computed(() =>
   state.value.commands.filter(
     (c) =>
       c.port === port.value &&
-      (c.path + c.method + c.verb)
+      (c.path + c.method + c.verb + (c.title || ""))
         .toLowerCase()
         .includes(query.value.toLowerCase()),
   ),
@@ -66,9 +176,7 @@ const sessions = computed(() =>
   state.value.sessions.filter((s) => s.port === port.value),
 );
 const builtin = (c) =>
-  isTrivio.value &&
-  c.path === "/api/clientapi/json" &&
-  c.verb === "POST" &&
+  (c.trivioContract || (isTrivio.value && c.path === "/api/clientapi/json")) &&
   (state.value.operations || []).includes(c.method);
 function modes(c) {
   return [
@@ -94,6 +202,8 @@ async function refresh() {
     if (n === ticket) {
       addresses.value = data.addresses;
       state.value = data.state;
+      if (!data.state.services.some((s) => s.port === port.value))
+        port.value = data.state.services[0].port;
       active.value = data.active;
       offline.value = false;
     }
@@ -104,6 +214,9 @@ async function refresh() {
 refresh();
 setInterval(refresh, 2000);
 function close() {
+  layer.value = "";
+  editor.value = 0;
+  original.value = "";
   imported.value = draft.value = service.value = null;
   message.value = "";
 }
@@ -115,6 +228,7 @@ async function post(path: string, body?: any, quick = false) {
       body: JSON.stringify(body),
     });
     if (!res.ok) throw Error();
+    const switchTo = adding.value && service.value ? service.value.port : null;
     close();
     if (path.startsWith("data/")) message.value = "Данные сохранены";
     if (quick)
@@ -124,15 +238,30 @@ async function post(path: string, body?: any, quick = false) {
       message.value =
         "Настройки сохранены. Для изменения портов перезапустите MockLab.";
     await refresh();
+    if (switchTo) {
+      port.value = switchTo;
+      changeProfile();
+      message.value =
+        "Профиль сохранён. Перезапустите MockLab, чтобы открыть порт.";
+    }
+    if (path === "commands/add") query.value = "";
   } catch {
     message.value =
-      "Не удалось применить. Проверьте заголовки, JSON ответа, уникальность команды и соединение.";
+      "Не удалось применить. Проверьте JSON, заголовки и путь. Нельзя менять маршрут или удалять метод, используемый в сценарии.";
   }
 }
 function edit(c?: any) {
+  close();
+  if (c) editor.value = 1;
   adding.value = !c;
+  original.value = c?.key || "";
   draft.value = c
-    ? JSON.parse(JSON.stringify(c))
+    ? {
+        ...JSON.parse(JSON.stringify(c)),
+        trivioContract: builtin(c),
+        requestExample:
+          c.requestExample ?? (builtin(c) ? pretty(requests[c.method]) : null),
+      }
     : {
         port: port.value,
         verb: "GET",
@@ -172,6 +301,7 @@ async function download() {
   URL.revokeObjectURL(a.href);
 }
 async function upload(e) {
+  close();
   const file = e.target.files[0];
   e.target.value = "";
   if (!file) return;
@@ -199,176 +329,149 @@ function saveData() {
   }
 }
 function copy(c) {
-  const url =
-    "http://" +
-    (live.value?.lan ? host.value : "127.0.0.1") +
-    ":" +
-    port.value +
-    c.path;
+  const url = baseUrl.value + c.path;
   navigator.clipboard.writeText(url).then(
     () => (message.value = "Скопировано " + url),
     () => (message.value = url),
   );
 }
+
+function remove() {
+  if (confirm("Удалить метод из профиля?"))
+    post(
+      "commands/delete",
+      all.value.find((c) => c.key === original.value),
+    );
+}
 </script>
 <template>
   <header>
-    <b>◩　MockLab</b
-    ><select
-      v-model="port"
-      @change="
-        close();
-        if (tab === 4) loadData();
-      "
-    >
-      <option v-for="s in state.services" :value="s.port">
-        {{ s.name }}　:{{ s.port }}
-      </option>
-    </select>
-    <span :class="{ bad: offline || !live }"
-      >●　{{
-        offline
-          ? "Нет связи"
-          : live
-            ? live.lan
-              ? "Доступен в сети"
-              : "Локально"
-            : "Остановлен"
-      }}</span
-    >
-    <button
-      @click="
-        tab = 3;
-        close();
-      "
-    >
-      Настройки
-    </button>
+    <div class="inline brand">
+      <span><FlaskConical /></span>MockLab
+    </div>
+    <div class="inline profiles">
+      <select aria-label="Профиль" v-model="port" @change="changeProfile">
+        <option v-for="s in state.services" :value="s.port">
+          {{ s.name }} · {{ s.port }}
+        </option>
+      </select>
+      <button
+        class="icon"
+        title="Сохранить профиль"
+        aria-label="Сохранить профиль"
+        @click="download"
+      >
+        <Download />
+      </button>
+      <button
+        class="icon"
+        title="Загрузить профиль"
+        aria-label="Загрузить профиль"
+        @click="files.click()"
+      >
+        <Upload />
+      </button>
+      <input hidden type="file" accept=".json" ref="files" @change="upload" />
+    </div>
+    <div class="inline health">
+      <span :class="{ down: offline || !live }"
+        ><i />{{
+          offline ? "Нет связи" : live ? "Работает" : "Порт закрыт"
+        }}</span
+      >
+      <button
+        aria-label="История"
+        class="history"
+        :class="{ active: tab === 2 }"
+        @click="go(2)"
+      >
+        <History /> История <b>{{ logs.length }}</b>
+      </button>
+    </div>
   </header>
   <main>
     <nav>
       <button
-        v-for="(t, i) in tabs"
-        :class="{ on: i === tab }"
-        @click="
-          tab = i;
-          close();
-          if (i === 4) loadData();
-        "
+        v-for="[i, icon] in menu"
+        :class="{ on: tab === i }"
+        @click="go(i)"
       >
-        {{ t }}
+        <component :is="icon" />{{ tabs[i] }}
       </button>
     </nav>
-    <section>
-      <h1>{{ tabs[tab] }}</h1>
-      <select
-        v-if="!tab && live?.lan"
-        v-model="host"
-        title="Адрес для копирования"
-      >
-        <option>127.0.0.1</option>
-        <option v-for="ip in addresses">{{ ip }}</option>
-      </select>
-      <input
-        v-if="!tab"
-        v-model="query"
-        placeholder="Поиск по имени или пути"
-      />
-      <label
-        v-if="!tab && isTrivio"
-        title="Примеры вместо стандартного поведения. Условия и разовые ответы сохраняются."
-        ><input
-          type="checkbox"
-          :checked="selectedService.happyPath"
-          @change="
-            post(
-              'services',
-              { ...selectedService, happyPath: $event.target.checked },
-              true,
-            )
-          "
-        />
-        Happy path для профиля</label
-      >
-      <button v-if="!tab" class="primary" @click="edit()">＋ Команда</button>
-      <button
-        v-if="tab === 3"
-        class="primary"
-        @click="
-          service = {
-            provider: 'http',
-            name: 'HTTP',
-            port: Math.max(...state.services.map((s) => s.port)) + 1,
-            enabled: true,
-            lan: false,
-            routeHost: '',
-          };
-          adding = true;
-        "
-      >
-        ＋ Сервис
+    <section class="topline">
+      <div>
+        <h1>
+          {{ tabs[tab] }} <span v-if="tab === 0">{{ all.length }}</span>
+        </h1>
+        <div v-if="!tab" class="inline endpoint">
+          <Globe />{{ live?.lan ? "Сеть" : "Локально"
+          }}<select v-if="live?.lan" v-model="host">
+            <option>127.0.0.1</option>
+            <option v-for="ip in addresses">{{ ip }}</option>
+          </select>
+          <code>{{ baseUrl }}</code
+          ><button
+            class="icon"
+            title="Копировать адрес"
+            @click="copy({ path: '' })"
+          >
+            <Copy />
+          </button>
+        </div>
+      </div>
+      <div class="inline" v-if="!tab">
+        <button @click="layer = 'openapi'"><FileCode2 /> OpenAPI</button>
+        <button class="primary large" @click="layer = 'choose'">
+          <Plus />Добавить метод
+        </button>
+      </div>
+      <button v-if="tab === 3" class="primary" @click="createService">
+        <Plus /> Новый профиль
       </button>
       <button v-if="tab === 1" @click="post('revoke/*?port=' + port)">
         Отозвать все
       </button>
+      <button v-if="tab === 2" @click="go(0)"><ArrowLeft />К методам</button>
     </section>
-    <p v-if="message" @click="message = ''">{{ message }} ×</p>
-    <table v-if="!tab">
-      <thead>
-        <tr>
-          <th>Команда</th>
-          <th>Постоянный ответ</th>
-          <th>Следующий вызов</th>
-          <th>URL</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="c in commands" :key="c.key">
-          <td @click="edit(c)">
-            <strong>{{ c.method || c.path }}</strong
-            ><small v-if="c.rules?.length"
-              >Условных правил · {{ c.rules.length }}</small
-            ><small>{{ c.verb }} {{ c.path }}</small>
-          </td>
-          <td>
-            <select
-              :value="c.default.mode"
-              @change="
-                post('commands/save', {
-                  ...c,
-                  default: { ...c.default, mode: $event.target.value },
-                })
-              "
-            >
-              <option v-for="m in modes(c)" :value="m">
-                {{
-                  m === "normal" && selectedService.happyPath
-                    ? "Штатный · Happy path"
-                    : labels[m]
-                }}
-              </option>
-            </select>
-            <small
-              >{{
-                c.default.mode === "static"
-                  ? "HTTP " + c.default.status + " · "
-                  : ""
-              }}{{ c.default.delay }} мс</small
-            >
-          </td>
-          <td>
-            <em v-if="c.next"
-              >{{ labels[c.next.mode] }}
-              {{ c.next.mode === "static" ? c.next.status : "" }}</em
-            ><span v-else>—</span>
-          </td>
-          <td>
-            <button @click="copy(c)">Копировать</button>
-            <button @click="edit(c)">Изменить</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <p
+      v-if="message && !draft && !service"
+      class="notice"
+      @click="message = ''"
+    >
+      {{ message }} ×
+    </p>
+    <template v-if="!tab">
+      <section class="toolbar">
+        <div class="find">
+          <Search /><input placeholder="Найти метод или путь" v-model="query" />
+        </div>
+        <label v-if="isTrivio" class="switch"
+          ><input
+            type="checkbox"
+            :checked="selectedService.happyPath"
+            @change="
+              post(
+                'services',
+                { ...selectedService, happyPath: $event.target.checked },
+                true,
+              )
+            "
+          /><span /> Happy path</label
+        >
+      </section>
+      <MethodList
+        :key="port"
+        :items="commands"
+        :logs="logs"
+        :labels="labels"
+        :builtin="builtin"
+        :happy="selectedService?.happyPath"
+        :base="baseUrl"
+        @edit="edit"
+        @copy="copy"
+      />
+    </template>
     <template v-if="tab === 1"
       ><p>
         {{ isTrivio ? "Trivio" : "HTTP" }} · {{ port }} ·
@@ -416,7 +519,7 @@ function copy(c) {
     >
     <template v-if="tab === 3"
       ><section>
-        <button @click="download">Экспорт профиля :{{ port }}</button>
+        <button @click="download">Сохранить профиль :{{ port }}</button>
         <label
           >Импорт на новый порт
           <input type="file" accept=".json" @change="upload"
@@ -444,76 +547,160 @@ function copy(c) {
       </article></template
     >
   </main>
-  <div class="shade" v-if="draft || service" @click.self="close">
+  <div class="shade" v-if="draft || service || layer" @click.self="close">
     <aside>
-      <button style="float: right" @click="close">✕</button>
-      <template v-if="draft"
-        ><h2>{{ adding ? "Новая команда" : draft.method || draft.path }}</h2>
-        <template v-if="adding">
-          <label>HTTP-метод<input v-model="draft.verb" /></label>
-          <label>Путь<input v-model="draft.path" /></label>
+      <button
+        style="float: right"
+        class="icon"
+        aria-label="Закрыть"
+        @click="close"
+      >
+        <X />
+      </button>
+      <Choose
+        v-if="layer === 'choose'"
+        :methods="state.operations"
+        :commands="all"
+        @custom="edit()"
+        @trivio="fromTrivio"
+        @openapi="layer = 'openapi'"
+      />
+      <ImportSpec
+        v-else-if="layer === 'openapi'"
+        :port="port"
+        :commands="all"
+        @done="importedRoutes"
+      />
+      <template v-else-if="draft"
+        ><h2>
+          {{
+            adding ? "Новый метод" : draft.title || draft.method || draft.path
+          }}
+        </h2>
+        <section class="segments">
+          <button
+            v-for="(t, i) in ['Запрос', 'Ответ', 'Правила']"
+            :class="{ active: i === editor }"
+            @click="editor = i"
+          >
+            {{ t }}
+          </button>
+        </section>
+        <div v-show="editor === 0">
           <label
-            >Поле method в JSON (необязательно)<input
-              v-model="draft.method" /></label
-        ></template>
-        <label
-          >Поведение<select v-model="draft.default.mode">
-            <option v-for="m in modes(draft)" :value="m">
-              {{ labels[m] }}
-            </option>
-          </select></label
-        >
-        <button @click="preset('500')">HTTP 500</button>
-        <button v-if="builtin(draft)" @click="preset('normal')">
-          Сбросить
-        </button>
-        <template v-if="['static', 'template'].includes(draft.default.mode)">
-          <label
-            >Статус HTTP<input type="number" v-model="draft.default.status"
+            >Название<input
+              placeholder="Например, список сотрудников"
+              v-model="draft.title"
           /></label>
-          <label>Content-Type<input v-model="draft.default.type" /></label>
+          <div class="inline">
+            <label
+              >Глагол<select v-model="draft.verb">
+                <option v-for="v in verbs">{{ v }}</option>
+              </select></label
+            >
+            <label class="grow"
+              >Путь<input v-model="draft.path" placeholder="/users/{id}"
+            /></label>
+          </div>
           <label
-            >Тело ответа<textarea
-              rows="7"
-              v-model="draft.default.body"
-            /></label
-        ></template>
-        <ResponseOptions
-          :reply="draft.default"
-          :method="builtin(draft) ? draft.method : undefined"
-          :profileHappy="builtin(draft) && selectedService.happyPath"
-        />
-        <label v-if="draft.method === 'getSession'"
-          >Срок сессии, с<input type="number" v-model="draft.default.ttl"
-        /></label>
-        <label
-          >Задержка, мс (для таймаута 0 означает 60 с)<input
-            type="number"
-            v-model="draft.default.delay"
-        /></label>
-        <Rules :cmd="draft" :modes="modes(draft)" :labels="labels" />
-        <p v-if="draft.default.mode === 'template'" v-pre>
-          JSON-шаблон · {"id":"{{ body.id }}","items":"{{
-            data.items
-          }}","key":"{{ header.X - Test }}"} · Также query, xml, guid, now.
-          Подстановка целого значения сохраняет тип.
-        </p>
-        <button
-          class="primary"
-          @click="post('commands/' + (adding ? 'add' : 'save'), draft)"
-        >
-          Сохранить
-        </button>
-        <button v-if="!adding" @click="post('commands/next', draft)">
-          Только один раз
-        </button>
-        <button
-          v-if="!adding && !builtin(draft)"
-          @click="post('commands/delete', draft)"
-        >
-          Удалить
-        </button>
-        <p>Сохранение постоянного ответа отменяет разовое правило.</p>
+            >Поле method в JSON<input
+              :disabled="draft.trivioContract"
+              v-model="draft.method"
+              placeholder="Необязательно"
+          /></label>
+          <label
+            >Пример запроса<textarea
+              rows="10"
+              v-model="draft.requestExample"
+              spellcheck="false"
+              placeholder="Тело для просмотра в карточке метода"
+            />
+          </label>
+          <small
+            >Пример не ограничивает запросы. Проверки заголовков, пути и
+            содержимого доступны в правилах.</small
+          >
+          <button class="primary" @click="editor = 1">К ответу →</button>
+        </div>
+        <div v-show="editor === 1">
+          <Fixtures v-if="builtin(draft)" :cmd="draft" :logs="logs" />
+          <label
+            >Поведение<select v-model="draft.default.mode">
+              <option v-for="m in modes(draft)" :value="m">
+                {{ labels[m] }}
+              </option>
+            </select></label
+          >
+          <button @click="preset('500')">HTTP 500</button>
+          <button
+            @click="
+              draft.default = {
+                ...defaults(),
+                status: 302,
+                body: '',
+                headers: [
+                  {
+                    name: 'Location',
+                    value: 'https://user:password@site.test/',
+                  },
+                ],
+              }
+            "
+          >
+            302 · URL с логином
+          </button>
+          <small v-if="draft.default.status === 302"
+            >Location передаётся как есть. Используйте вымышленные реквизиты.
+            Клиент может перейти по этой ссылке.</small
+          >
+          <button v-if="builtin(draft)" @click="preset('normal')">
+            Сбросить
+          </button>
+          <template v-if="['static', 'template'].includes(draft.default.mode)">
+            <label
+              >Статус HTTP<input type="number" v-model="draft.default.status"
+            /></label>
+            <label>Content-Type<input v-model="draft.default.type" /></label>
+            <label
+              >Тело ответа<textarea
+                rows="7"
+                v-model="draft.default.body"
+              /></label
+          ></template>
+          <ResponseOptions
+            :reply="draft.default"
+            :method="builtin(draft) ? draft.method : undefined"
+            :profileHappy="builtin(draft) && selectedService.happyPath"
+          />
+          <label v-if="draft.method === 'getSession'"
+            >Срок сессии, с<input type="number" v-model="draft.default.ttl"
+          /></label>
+          <label
+            >Задержка, мс (для таймаута 0 означает 60 с)<input
+              type="number"
+              v-model="draft.default.delay"
+          /></label>
+          <small v-if="draft.default.mode === 'template'" v-pre
+            >{"id":"{{ path.id }}","name":"{{ body.name }}"}</small
+          >
+        </div>
+        <div v-show="editor === 2">
+          <Rules :cmd="draft" :modes="modes(draft)" :labels="labels" />
+        </div>
+        <footer>
+          <button class="primary" @click="saveCommand">Сохранить</button>
+          <button
+            v-if="!adding"
+            :disabled="
+              original !==
+              [draft.port, draft.verb, draft.path, draft.method].join(' ')
+            "
+            @click="post('commands/next', draft)"
+          >
+            Только один раз
+          </button>
+          <button v-if="!adding" class="danger" @click="remove">Удалить</button>
+        </footer>
       </template>
       <template v-else
         ><h2>Сервис</h2>
@@ -566,145 +753,3 @@ function copy(c) {
     </aside>
   </div>
 </template>
-<style>
-:root {
-  font: 15px system-ui;
-  color: #19283b;
-  background: #f4f6fa;
-}
-* {
-  box-sizing: border-box;
-}
-header,
-section,
-article,
-nav {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-header {
-  background: #12243a;
-  color: white;
-  padding: 18px 5%;
-}
-header b {
-  font-size: 21px;
-  margin-right: 3vw;
-}
-header span {
-  color: #65dfbd;
-  margin-right: auto;
-}
-main {
-  width: 90%;
-  max-width: 1180px;
-  margin: auto;
-  overflow: auto;
-  padding-bottom: 30px;
-}
-nav {
-  border-bottom: 1px solid #d6dee7;
-  margin: 24px 0;
-}
-nav button {
-  background: none;
-  border: none;
-  border-radius: 0;
-  padding: 14px;
-}
-.on {
-  box-shadow: inset 0 -3px #087968;
-  color: #087968;
-}
-h1,
-article b {
-  margin-right: auto;
-}
-button,
-select,
-input,
-textarea {
-  font: inherit;
-  color: inherit;
-  background: white;
-  border: 1px solid #d5dfe9;
-  border-radius: 7px;
-  padding: 9px 13px;
-  color: #253851;
-}
-button,
-select,
-strong {
-  cursor: pointer;
-  font-weight: 550;
-}
-button:hover,
-strong:hover {
-  color: #00977d;
-  background: #eefbf7;
-}
-.primary {
-  background: #087968;
-  color: white;
-  border-color: #087968;
-}
-table,
-article {
-  background: white;
-  border-radius: 10px;
-  width: 100%;
-  border-spacing: 0;
-}
-article,
-td,
-th {
-  padding: 18px;
-  border-bottom: 1px solid #edf1f7;
-  text-align: left;
-}
-th,
-small,
-p {
-  color: #607189;
-  font-weight: 450;
-}
-small {
-  display: block;
-  margin-top: 6px;
-}
-em,
-.bad {
-  color: #da7041;
-}
-.shade {
-  position: fixed;
-  inset: 0;
-  background: #14284160;
-}
-aside {
-  margin-left: auto;
-  background: white;
-  width: min(580px, 100%);
-  height: 100%;
-  overflow: auto;
-  padding: 28px;
-}
-label {
-  display: block;
-  margin: 20px 0;
-}
-label :is(input:not([type="checkbox"]), textarea, select) {
-  display: block;
-  width: 100%;
-  margin-top: 5px;
-}
-textarea,
-code {
-  font: 14px monospace;
-}
-aside button {
-  margin: 3px;
-}
-</style>

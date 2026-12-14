@@ -16,7 +16,7 @@ partial class Engine
     {
         this.store = store;
         config = store.Load();
-        foreach (var s in config.Services.Where(s => s.Provider == "trivio")) providers[s.Port] = new Trivio();
+        foreach (var s in config.Services) providers[s.Port] = new Trivio();
     }
     public static IEnumerable<Command> Seeds(int port) =>
         Trivio.Methods.Select(m => new Command(port, "POST", Trivio.Path, m, new()));
@@ -43,7 +43,7 @@ partial class Engine
     {
         lock (gate) return config.Services.Find(s => s.Port == port) is Service service ?
             new(service, config.Commands.Where(c => c.Port == port).Select(c => c with { Next = null }).ToArray(),
-                config.Data.GetValueOrDefault(port) ?? new()) : null;
+                config.Data.GetValueOrDefault(port) ?? new(), ExactCommands: true) : null;
     }
     public bool Data(int port, JsonObject data)
     {
@@ -72,14 +72,14 @@ partial class Engine
                 if (import.Version != 1 || import.Data == null || import.Commands == null || import.Commands.Any(c => c == null)) return false;
                 var cmds = import.Commands.Select(c => c with { Port = s.Port, Next = null }).ToList();
                 if (cmds.Any(c => !Valid(c, s)) || cmds.DistinctBy(c => c.Key).Count() != cmds.Count) return false;
-                seeds = cmds.Concat(seeds).DistinctBy(c => c.Key).ToList();
+                seeds = import.ExactCommands ? cmds : cmds.Concat(seeds).DistinctBy(c => c.Key).ToList();
                 config.Data[s.Port] = import.Data;
                 s = s with { Lan = false, RouteHost = "" };
             }
             if (old == null)
             {
                 config.Commands.AddRange(seeds);
-                if (s.Provider == "trivio") providers[s.Port] = new Trivio();
+                providers[s.Port] = new Trivio();
             }
             config.Services.RemoveAll(x => x.Port == s.Port);
             config.Services.Add(s);
@@ -87,8 +87,7 @@ partial class Engine
             return true;
         }
     }
-    static bool BuiltIn(Command c, Service s) => s.Provider == "trivio" && c.Verb == "POST" &&
-        c.Path == Trivio.Path && Trivio.Methods.Contains(c.Method);
+    static bool BuiltIn(Command c, Service s) => (c.TrivioContract || (s.Provider == "trivio" && c.Path == Trivio.Path)) && Trivio.Methods.Contains(c.Method);
     static bool Valid(Command c, Service s)
     {
         static bool ValidTemplate(string body)
@@ -106,11 +105,11 @@ partial class Engine
                 "once" or "deny" => BuiltIn(c, s) && c.Method == "getSession",
                 _ => false
             });
-        return c.Path?.StartsWith('/') == true && !c.Path.Any(char.IsWhiteSpace) &&
+        return c.Path != null && ValidRoute(c.Path) && (!c.TrivioContract || Trivio.Methods.Contains(c.Method)) &&
             !string.IsNullOrWhiteSpace(c.Verb) && c.Verb.All(char.IsAsciiLetterUpper) && c.Method != null &&
             ReplyOk(c.Default) && (c.Rules ?? []).All(r => r != null && !string.IsNullOrWhiteSpace(r.Name) &&
                 ReplyOk(r.Response) && r.When is { Length: > 0 } && r.When.All(w => w != null &&
-                w.Source is ("query" or "header" or "body" or "xml" or "data") &&
+                w.Source is ("path" or "query" or "header" or "body" or "xml" or "data") &&
                 !string.IsNullOrEmpty(w.Field) && w.EqualsValue != null));
     }
     public bool Edit(Command c, string action)
@@ -122,10 +121,10 @@ partial class Engine
             var index = config.Commands.FindIndex(x => x.Key == c.Key);
             switch (action)
             {
-                case "delete" when index >= 0 && !BuiltIn(c, service) && !config.Plans.Any(p => p.Steps.Any(s => s.Key == c.Key)): config.Commands.RemoveAt(index); break;
+                case "delete" when index >= 0 && !config.Plans.Any(p => p.Steps.Any(s => s.Key == c.Key)): config.Commands.RemoveAt(index); break;
                 case "next" when index >= 0: config.Commands[index] = config.Commands[index] with { Next = c.Default }; break;
                 case "save" when index >= 0: config.Commands[index] = c with { Next = null }; break;
-                case "add" when index < 0: config.Commands.Add(c with { Next = null }); break;
+                case "add" when index < 0 && !config.Commands.Any(x => Collides(x, c)): config.Commands.Add(c with { Next = null }); break;
                 default: return false;
             }
             store.Save(config);
@@ -138,15 +137,20 @@ partial class Engine
         var service = config.Services.Single(s => s.Port == port);
         trace.Add($"{service.Name} · {service.Provider} · :{port}");
         var method = json is JsonObject obj && obj["method"] is JsonValue v && v.TryGetValue<string>(out var m) ? m : "";
-        var candidates = config.Commands.Where(c => c.Port == port && c.Verb == req.Method && c.Path == req.Path.Value).ToList();
+        var candidates = config.Commands.Where(c => c.Port == port && c.Verb == req.Method && Match(c, req, out _))
+            .OrderByDescending(c => c.Path == req.Path.Value).ThenBy(c => c.Path.Count(ch => ch == '{')).ToList();
         trace.Add($"Совпадений глагола и пути: {candidates.Count}");
-        var cmd = candidates.Find(c => c.Method == method) ?? candidates.Find(c => c.Method == "");
+        var cmd = candidates.Where(c => c.Method == method || c.Method == "").OrderByDescending(c => c.Path == req.Path.Value)
+            .ThenByDescending(c => c.Method == method).FirstOrDefault();
         if (cmd == null)
         {
             var reason = candidates.Count == 0 ? "Не совпали глагол или путь" : "Нет команды для поля method";
             trace.Add(reason);
             return (new(), new("{}", "Нет команды", 404), req.Method + " " + req.Path, reason);
         }
+        Match(cmd, req, out var routeValues);
+        req.RouteValues = routeValues;
+        if (routeValues.Count > 0) trace.Add("Шаблон пути: " + cmd.Path);
         trace.Add(cmd.Method == "" ? "Общий маршрут без ограничения method" : "Совпало JSON method = " + cmd.Method);
         var data = config.Data.GetValueOrDefault(port) ?? new();
         var input = new Input(req, raw, json, data);

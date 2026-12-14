@@ -1,3 +1,4 @@
+import { testImport } from "./openapi.mjs";
 import { responses as testResponses } from "./responses.mjs";
 import { contracts } from "./contracts.mjs";
 import assert from "node:assert/strict";
@@ -264,6 +265,7 @@ try {
     recorded,
     call,
   });
+  await testImport({ send, post, root, read, snapshot, recorded });
   await send("log/clear");
   assert.equal((await snapshot()).history.length, 0);
   await set("", "static", { status: 409, body: "mock" }, "save");

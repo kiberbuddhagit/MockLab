@@ -47,6 +47,8 @@ app.MapGet("/api/trivio/examples/{method}", (string method) =>
     TrivioExamples.Read(method) is string body ? Results.Text(body, "application/json") : Results.NotFound());
 app.MapGet("/api/state", () => new { state = engine.Snapshot(), active, addresses });
 app.MapPost("/api/services", (Service s) => engine.Configure(s) ? Results.Ok() : Results.BadRequest());
+app.MapPost("/api/import", (Command[] batch) => engine.Import(batch) ? Results.Ok() : Results.BadRequest());
+app.MapPost("/api/replace", (ReplaceRequest change) => engine.Replace(change) ? Results.Ok() : Results.BadRequest());
 app.MapPost("/api/commands/{action}", (Command cmd, string action) =>
     engine.Edit(cmd, action) ? Results.Ok() : Results.BadRequest());
 app.MapPost("/api/revoke/{token}", (string token, int? port) => engine.Revoke(port ?? 8501, token));

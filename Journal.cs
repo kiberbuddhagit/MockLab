@@ -9,16 +9,22 @@ record Exchange(Entry Entry, string Verb, string Target, Dictionary<string, stri
 {
     static readonly Regex Sensitive = new("pass|pwd|token|secret|auth|cookie|session[_-]?id|key|credential|signature|bearer|парол|email|phone|passport|user_.*name|user_login|document_no|documentno|user_birthdate|cardnumber|user_tab_num|^login$|referer",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static string HideCredentials(string text) => Regex.Replace(text, @"(?i)(https?://)[^/\s?#]*@", "$1•••@");
     static Dictionary<string, string[]> Filter(Dictionary<string, string[]> headers) =>
-        headers.ToDictionary(x => x.Key, x => Sensitive.IsMatch(x.Key) ? new[] { "•••" } : x.Value);
+        headers.ToDictionary(x => x.Key, x => Sensitive.IsMatch(x.Key) ? new[] { "•••" } : x.Value.Select(HideCredentials).ToArray());
 
     static void Mask(JsonNode? n)
     {
+        if (n is JsonValue scalar && scalar.TryGetValue<string>(out var text) && text.Contains('@'))
+        {
+            var safe = HideCredentials(text);
+            if (safe != text) scalar.ReplaceWith(safe);
+        }
         if (n is JsonObject obj)
             foreach (var key in obj.Select(x => x.Key).ToArray())
                 if (Sensitive.IsMatch(key)) obj[key] = "•••";
                 else Mask(obj[key]);
-        if (n is JsonArray a) foreach (var item in a) Mask(item);
+        if (n is JsonArray a) foreach (var item in a.ToArray()) Mask(item);
     }
     static string SafeBody(string body)
     {
@@ -41,7 +47,7 @@ record Exchange(Entry Entry, string Verb, string Target, Dictionary<string, stri
     }
     public Exchange Safe() => this with
     {
-        Target = Target.Split('?')[0] + (Target.Contains('?') ? "?•••" : ""),
+        Target = HideCredentials(Target.Split('?')[0]) + (Target.Contains('?') ? "?•••" : ""),
         RequestHeaders = Filter(RequestHeaders),
         ResponseHeaders = Filter(ResponseHeaders),
         RequestBody = Base64 ? "[binary]" : SafeBody(RequestBody),

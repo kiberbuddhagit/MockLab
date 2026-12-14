@@ -34,7 +34,7 @@ function add() {
     <button @click="cmd.rules.splice(i, 1)">Удалить</button>
     <div v-for="(w, k) in r.when">
       <select v-model="w.source">
-        <option v-for="s in ['query', 'header', 'body', 'xml', 'data']">
+        <option v-for="s in ['path', 'query', 'header', 'body', 'xml', 'data']">
           {{ s }}
         </option>
       </select>

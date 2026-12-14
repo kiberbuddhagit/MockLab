@@ -4,7 +4,7 @@ using System.Text.Json;
 record Service(string Name, int Port, bool Lan = false, bool Enabled = true, string RouteHost = "", string Provider = "http", bool HappyPath = false);
 record Reply(string Mode = "normal", int Status = 200, string Body = "{}", int Delay = 0,
     string Type = "application/json", int Ttl = 1800, ResponseHeader[]? Headers = null, string? HappyBody = null);
-record Command(int Port, string Verb, string Path, string Method, Reply Default, Reply? Next = null, Rule[]? Rules = null)
+record Command(int Port, string Verb, string Path, string Method, Reply Default, Reply? Next = null, Rule[]? Rules = null, string? Title = null, string? RequestExample = null, bool TrivioContract = false)
 {
     public string Key => $"{Port} {Verb} {Path} {Method}";
 }

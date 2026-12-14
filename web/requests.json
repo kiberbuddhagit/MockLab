@@ -1,0 +1,569 @@
+{
+  "getSession": {
+    "id": "getSession",
+    "method": "getSession",
+    "params": {
+      "login": "qa",
+      "password": "demo"
+    }
+  },
+  "setUser": {
+    "id": "setUser",
+    "method": "setUser",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "user": {
+        "user_id": 0,
+        "user_company_id": 1,
+        "company_name": "Тестовая компания",
+        "company_has_travelpolicy": 0,
+        "user_country_id": 1,
+        "user_login": "qa.mock",
+        "user_password": "",
+        "user_has_password": false,
+        "user_email": "qa@example.test",
+        "user_first_name": "Анна",
+        "user_middle_name": "Ивановна",
+        "user_last_name": "Примерова",
+        "user_first_name_lat": "Anna",
+        "user_last_name_lat": "Primerova",
+        "user_sex": "F",
+        "user_phone": "",
+        "user_fax": "",
+        "user_birthdate": "1990-04-15",
+        "user_birthplace": "Казань",
+        "user_order_confirm": false,
+        "user_approve": false,
+        "user_is_coordinator": 0,
+        "user_is_main_coordinator": 0,
+        "user_add_date": "2026-12-01",
+        "user_active": false,
+        "user_position": "Инженер",
+        "user_expire_date": "2030-01-01",
+        "user_creator": "",
+        "user_is_manager": false,
+        "user_is_approve_manager": false,
+        "user_is_main_manager": false,
+        "user_is_financier": false,
+        "user_is_1c_integration": false,
+        "user_is_for_subscription_fee": false,
+        "user_is_system_user": false,
+        "user_see_deleted": false,
+        "user_ticketing_restricted": false,
+        "user_department_restrict": false,
+        "user_travel_policy_group_id": 1,
+        "user_is_travel_policy_manager": false,
+        "user_is_travel_policy_acceptor": false,
+        "user_avia_travel_policy": 0,
+        "user_hotel_travel_policy": 0,
+        "user_train_travel_policy": 0,
+        "user_taxi_travel_policy": 0,
+        "user_acceptation_priority": 0,
+        "user_parent_id": 1,
+        "user_mark_to_delete": 0,
+        "user_can_use_mile_cards": 0,
+        "user_access_granted": 1,
+        "user_approve_scheme_id": 1,
+        "user_employee_group": 1,
+        "employee_group_name": "Тестирование",
+        "employee_group_id": 1,
+        "user_disallow_cancel": 0,
+        "user_locale": "ru_RU",
+        "user_currency_id": 1,
+        "user_currency_code": "RUB",
+        "user_tab_num": "QA-001",
+        "user_guid": "00000000-0000-4000-8000-000000000001",
+        "user_phone_country_id": 1,
+        "user_formatted_phone_number": "",
+        "user_created_by": 0,
+        "user_can_edit": 1,
+        "user_expenses_approve_scheme_id": 1,
+        "user_can_create_order": true,
+        "user_transfer_travel_policy": 0,
+        "user_private_order_user_id": 1,
+        "user_is_private_order": false
+      },
+      "contacts": [
+        {
+          "user_additional_contact_id": 1,
+          "user_additional_contact_name": "Пример",
+          "user_additional_contact_value": "",
+          "user_additional_contact_type": 1,
+          "user_additional_contact_user_id": 1,
+          "user_additional_contact_mark_to_delete": 0,
+          "user_additional_contact_phone_country_id": "",
+          "user_additional_contact_formatted_phone": "",
+          "user_additional_contact_phone_country_code": "",
+          "user_additional_contact_phone_country_calling_code": ""
+        }
+      ]
+    }
+  },
+  "sendSetPasswordEmail": {
+    "id": "sendSetPasswordEmail",
+    "method": "sendSetPasswordEmail",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1
+    }
+  },
+  "cloneUser": {
+    "id": "cloneUser",
+    "method": "cloneUser",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "parentId": 1,
+      "companyId": 1
+    }
+  },
+  "attachUser": {
+    "id": "attachUser",
+    "method": "attachUser",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1,
+      "parentId": 1
+    }
+  },
+  "getCountryList": {
+    "id": "getCountryList",
+    "method": "getCountryList",
+    "params": {
+      "sessionId": "{{session.id}}"
+    }
+  },
+  "getTravelPolicyList": {
+    "id": "getTravelPolicyList",
+    "method": "getTravelPolicyList",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "companyId": 1,
+      "type": 0,
+      "withDeleted": false
+    }
+  },
+  "setGroup": {
+    "id": "setGroup",
+    "method": "setGroup",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "group": {
+        "employee_group_id": 0,
+        "employee_group_name": "Тестирование",
+        "employee_group_description": "Группа QA",
+        "employee_group_activity": 1,
+        "employee_group_company_id": 1,
+        "employee_group_avia_tp_id": 1,
+        "employee_group_jd_tp_id": 1,
+        "employee_group_hotels_tp_id": 1,
+        "employee_group_taxi_tp_id": 1,
+        "employee_group_transfer_tp_id": 1,
+        "employee_group_vip_hall_tp_id": 1,
+        "employee_group_mark_to_delete": 0,
+        "employee_group_approve_scheme_id": 1,
+        "employee_group_urgent_days": 0,
+        "employee_group_urgent_active": true,
+        "employee_group_urgent_only_work_days": false,
+        "employee_group_expenses_approve_scheme_id": 1
+      }
+    }
+  },
+  "groupsList": {
+    "id": "groupsList",
+    "method": "groupsList",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "companyId": [
+        1
+      ],
+      "search": ""
+    }
+  },
+  "addUserToGroup": {
+    "id": "addUserToGroup",
+    "method": "addUserToGroup",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "groupId": 1,
+      "userId": 1,
+      "force": false,
+      "isHead": false
+    }
+  },
+  "detachUser": {
+    "id": "detachUser",
+    "method": "detachUser",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1,
+      "groupId": 1,
+      "detachWithoutHead": false
+    }
+  },
+  "getDocumentList": {
+    "id": "getDocumentList",
+    "method": "getDocumentList",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1
+    }
+  },
+  "setDocument": {
+    "id": "setDocument",
+    "method": "setDocument",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1,
+      "documentId": 0,
+      "documentActive": 0,
+      "documentType": "",
+      "documentNo": "",
+      "documentDateOfExpiry": "2030-01-01",
+      "documentFirstName": "",
+      "documentLastName": "",
+      "documentMiddleName": "",
+      "documentHasTerm": false
+    }
+  },
+  "setCard": {
+    "id": "setCard",
+    "method": "setCard",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1,
+      "cardId": 0,
+      "airlineId": 0,
+      "cardNumber": "",
+      "delete": false
+    }
+  },
+  "setCompanyAnalytic": {
+    "id": "setCompanyAnalytic",
+    "method": "setCompanyAnalytic",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "analyticId": 0,
+      "analyticCompanyId": 0,
+      "analyticActive": false,
+      "analyticName": "",
+      "analyticDescription": "",
+      "analyticRequired": false,
+      "analyticDefaultValues": {
+        "analytic_default_value": [
+          {
+            "id": 0,
+            "name": "Пример",
+            "name_en": "",
+            "user_id": 1,
+            "user_name": "Пример",
+            "by_default": false
+          }
+        ]
+      },
+      "analyticValueType": "",
+      "analyticType": 0,
+      "analyticParentAnalyticId": false,
+      "analyticParentAnalyticValue": ""
+    }
+  },
+  "setAnalyticMass": {
+    "id": "setAnalyticMass",
+    "method": "setAnalyticMass",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1,
+      "analytics": {
+        "useranalytic": [
+          {
+            "user_id": 1,
+            "analytic_id": 1,
+            "user_analytic_value": "Тестирование"
+          }
+        ]
+      }
+    }
+  },
+  "setApprovalScheme": {
+    "id": "setApprovalScheme",
+    "method": "setApprovalScheme",
+    "params": {
+      "approvalScheme": {
+        "approvalSchemes": [
+          {
+            "approval_scheme_id": 1,
+            "approval_scheme_company_id": 1,
+            "approval_scheme_name": "Стандартная схема",
+            "approval_scheme_type": 1,
+            "approval_scheme_budget_limit": false,
+            "steps": [
+              {
+                "approvers": [
+                  {
+                    "as_step_approver_id": 1,
+                    "as_step_approver_step_id": 1,
+                    "as_step_approver_link_type": 1,
+                    "as_step_approver_link_id": 1,
+                    "as_step_approver_mark_to_delete": 0
+                  }
+                ],
+                "as_step_id": 1,
+                "as_step_scheme_id": 1,
+                "as_step_order": 1,
+                "as_step_approve_type": 1,
+                "as_step_apply_type": 1,
+                "as_step_mark_to_delete": 0
+              }
+            ],
+            "pre_steps": [
+              {
+                "approvers": [
+                  {
+                    "as_step_approver_id": 1,
+                    "as_step_approver_step_id": 1,
+                    "as_step_approver_link_type": 1,
+                    "as_step_approver_link_id": 1,
+                    "as_step_approver_mark_to_delete": 0
+                  }
+                ],
+                "as_step_id": 1,
+                "as_step_scheme_id": 1,
+                "as_step_order": 1,
+                "as_step_approve_type": 1,
+                "as_step_apply_type": 1,
+                "as_step_mark_to_delete": 0
+              }
+            ]
+          }
+        ]
+      },
+      "sessionId": "{{session.id}}"
+    }
+  },
+  "setOrderWithCityRestrictions": {
+    "id": "setOrderWithCityRestrictions",
+    "method": "setOrderWithCityRestrictions",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 0,
+      "orderData": {
+        "orderPayment": 0,
+        "orderDescription": "",
+        "orderContactPersonId": 0,
+        "orderCompanyId": 0,
+        "startDate": "2026-12-01",
+        "endDate": "2026-12-03",
+        "travelBudget": 0.0,
+        "userIds": [
+          0
+        ],
+        "allowWeekendBooking": false,
+        "orderDepartureCity": 0,
+        "orderPlaces": [
+          {
+            "id": 0,
+            "startDate": "2026-12-01",
+            "endDate": "2026-12-03",
+            "destinationCityId": 0,
+            "destinationName": "",
+            "destinationCountryId": 0,
+            "destinationOrganisation": "",
+            "tripPurpose": "",
+            "transportPaymentMethod": "",
+            "accommodationPaymentMethod": "",
+            "type": 0
+          }
+        ],
+        "orderAnalytics": {
+          "analytic": [
+            {
+              "analytic_id": 1,
+              "order_analytic_value": "",
+              "order_analytic_value_id": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "closeOrder": {
+    "id": "closeOrder",
+    "method": "closeOrder",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 1,
+      "sendTravelPlan": false
+    }
+  },
+  "setOrderPassengers": {
+    "id": "setOrderPassengers",
+    "method": "setOrderPassengers",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 1,
+      "userId": 1,
+      "delete": false
+    }
+  },
+  "setOrderApprove": {
+    "id": "setOrderApprove",
+    "method": "setOrderApprove",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 1,
+      "approve": 2,
+      "comment": "",
+      "schemeId": 0,
+      "approvalStatusId": 0,
+      "approveSchemeLink": {
+        "link_type": 1,
+        "link_id": 1
+      }
+    }
+  },
+  "isPreApprovalNeeded": {
+    "id": "isPreApprovalNeeded",
+    "method": "isPreApprovalNeeded",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userIds": [
+        {
+          "id": 0
+        }
+      ],
+      "contactPersonId": 0
+    }
+  },
+  "getOrderApprovalStatus": {
+    "id": "getOrderApprovalStatus",
+    "method": "getOrderApprovalStatus",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 1,
+      "approveSchemeLink": {
+        "link_type": 1,
+        "link_id": 1
+      }
+    }
+  },
+  "getApprovalSchemesList": {
+    "id": "getApprovalSchemesList",
+    "method": "getApprovalSchemesList",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "companyId": 1,
+      "schemeType": 0
+    }
+  },
+  "getUser": {
+    "id": "getUser",
+    "method": "getUser",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "userId": 1,
+      "withGroupData": false
+    }
+  },
+  "getUsers": {
+    "id": "getUsers",
+    "method": "getUsers",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "users": {
+        "int": [
+          1
+        ]
+      }
+    }
+  },
+  "getUserList": {
+    "id": "getUserList",
+    "method": "getUserList",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "companyId": 1,
+      "recursive": false,
+      "role": "",
+      "page": 1,
+      "limit": 20,
+      "withDeleted": 0,
+      "sort": {
+        "last_name": "Пример",
+        "user_login": "qa.mock"
+      },
+      "search": "",
+      "locale": "",
+      "onlyGranted": false
+    }
+  },
+  "getAirlineList": {
+    "id": "getAirlineList",
+    "method": "getAirlineList",
+    "params": {
+      "sessionId": "{{session.id}}"
+    }
+  },
+  "getCompanyAnalyticsList": {
+    "id": "getCompanyAnalyticsList",
+    "method": "getCompanyAnalyticsList",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "companyId": 1,
+      "analyticType": 0,
+      "isDynamic": 0,
+      "isActive": false
+    }
+  },
+  "getOrders": {
+    "id": "getOrders",
+    "method": "getOrders",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "searchParams": {
+        "order_date_from": "2026-12-01",
+        "order_date_to": "2026-12-01",
+        "passenger_name": "Пример"
+      }
+    }
+  },
+  "getOrdersApprovalInfo": {
+    "id": "getOrdersApprovalInfo",
+    "method": "getOrdersApprovalInfo",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "dateFrom": "2026-12-01"
+    }
+  },
+  "printOrderZip": {
+    "id": "printOrderZip",
+    "method": "printOrderZip",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 1,
+      "withCanceled": false
+    }
+  },
+  "printServiceZip": {
+    "id": "printServiceZip",
+    "method": "printServiceZip",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "serviceId": 1
+    }
+  },
+  "getUsersByTabNum": {
+    "id": "getUsersByTabNum",
+    "method": "getUsersByTabNum",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "tabNum": "QA-001"
+    }
+  },
+  "getOrder": {
+    "id": "getOrder",
+    "method": "getOrder",
+    "params": {
+      "sessionId": "{{session.id}}",
+      "orderId": 1
+    }
+  }
+}

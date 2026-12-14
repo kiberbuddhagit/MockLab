@@ -3,7 +3,7 @@ using System.Xml.Linq;
 
 record Condition(string Source, string Field, string EqualsValue);
 record Rule(string Name, Condition[] When, Reply Response);
-record Profile(Service Service, Command[] Commands, JsonObject Data, int Version = 1);
+record Profile(Service Service, Command[] Commands, JsonObject Data, int Version = 1, bool ExactCommands = false);
 
 interface IProvider
 {
@@ -19,6 +19,7 @@ class Input(HttpRequest req, string raw, JsonNode? json, JsonObject data)
     XDocument? xml;
     public JsonNode? Read(string source, string field)
     {
+        if (source == "path") return JsonValue.Create(req.RouteValues[field]?.ToString());
         if (source == "header") return req.Headers.TryGetValue(field, out var h) ? JsonValue.Create(h.ToString()) : null;
         if (source == "query") return req.Query.TryGetValue(field, out var q) ? JsonValue.Create(q.ToString()) : null;
         if (source == "xml")
