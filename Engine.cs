@@ -1,71 +1,124 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Http.Features;
 
-class Engine(Store store)
+class Engine
 {
+    readonly Store store;
     readonly object gate = new();
-    readonly Configuration config = store.Load();
-    readonly Trivio provider = new();
-    readonly Queue<Entry> history = new();
+    readonly Configuration config;
+    readonly Dictionary<int, IProvider> providers = new();
+    public readonly Journal Journal = new();
+    long serial;
+    public Engine(Store store)
+    {
+        this.store = store;
+        config = store.Load();
+        foreach (var s in config.Services.Where(s => s.Provider == "trivio")) providers[s.Port] = new Trivio();
+    }
+    public static IEnumerable<Command> Seeds(int port) =>
+        Trivio.Methods.Select(m => new Command(port, "POST", Trivio.Path, m, new()));
     public Service[] Listeners => config.Services.ToArray();
-
     public object Snapshot()
     {
-        lock (gate)
+        lock (gate) return new
         {
-            provider.Expire();
-            return new { services = Listeners, commands = config.Commands.ToArray(),
-                sessions = provider.Sessions.Values.ToArray(), history = history.Reverse().ToArray() };
-        }
+            services = Listeners,
+            commands = config.Commands.ToArray(),
+            history = Journal.List(),
+            sessions = providers.SelectMany(x => x.Value.Active().Select(s => new { port = x.Key, s.Token, s.Login, s.Expires, s.Once, s.Calls })).ToArray()
+        };
     }
-
-    public void Revoke(string token)
+    public void Revoke(int port, string token)
+    {
+        lock (gate) providers.GetValueOrDefault(port)?.Revoke(token);
+    }
+    public Profile? Export(int port)
+    {
+        lock (gate) return config.Services.Find(s => s.Port == port) is Service service ?
+            new(service, config.Commands.Where(c => c.Port == port).Select(c => c with { Next = null }).ToArray(),
+                config.Data.GetValueOrDefault(port) ?? new()) : null;
+    }
+    public bool Data(int port, JsonObject data)
     {
         lock (gate)
         {
-            if (token == "*") provider.Sessions.Clear();
-            else provider.Sessions.Remove(token);
+            if (!config.Services.Any(s => s.Port == port)) return false;
+            config.Data[port] = data;
+            store.Save(config);
+            return true;
         }
     }
 
-    public bool Configure(Service s)
+    public bool Configure(Service s, Profile? import = null)
     {
-        if (s.Port is < 1024 or > 65535 or 8500 || string.IsNullOrWhiteSpace(s.Name) ||
-            s.RouteHost is null || (s.RouteHost != "" &&
-            (!Uri.TryCreate("http://" + s.RouteHost,UriKind.Absolute,out var uri) || uri.Authority != s.RouteHost)))
+        if (s == null || s.Provider is not ("http" or "trivio") || s.Port is < 1024 or > 65535 or 8500 ||
+            string.IsNullOrWhiteSpace(s.Name) || s.RouteHost is null || (s.RouteHost != "" &&
+            (!Uri.TryCreate("http://" + s.RouteHost, UriKind.Absolute, out var uri) || uri.Authority != s.RouteHost)))
             return false;
         lock (gate)
         {
+            var old = config.Services.Find(x => x.Port == s.Port);
+            if (old != null && (import != null || old.Provider != s.Provider)) return false;
+            var seeds = s.Provider == "trivio" ? Seeds(s.Port).ToList() : new List<Command>();
+            if (import != null)
+            {
+                if (import.Version != 1 || import.Data == null || import.Commands == null || import.Commands.Any(c => c == null)) return false;
+                var cmds = import.Commands.Select(c => c with { Port = s.Port, Next = null }).ToList();
+                if (cmds.Any(c => !Valid(c, s)) || cmds.DistinctBy(c => c.Key).Count() != cmds.Count) return false;
+                seeds = cmds.Concat(seeds).DistinctBy(c => c.Key).ToList();
+                config.Data[s.Port] = import.Data;
+                s = s with { Lan = false, RouteHost = "" };
+            }
+            if (old == null)
+            {
+                config.Commands.AddRange(seeds);
+                if (s.Provider == "trivio") providers[s.Port] = new Trivio();
+            }
             config.Services.RemoveAll(x => x.Port == s.Port);
             config.Services.Add(s);
             store.Save(config);
             return true;
         }
     }
-
-    static bool BuiltIn(Command c) => c.Port == 8501 && c.Verb == "POST" &&
+    static bool BuiltIn(Command c, Service s) => s.Provider == "trivio" && c.Verb == "POST" &&
         c.Path == Trivio.Path && Trivio.Methods.Contains(c.Method);
-
-    public bool Edit(Command c, string action)
+    static bool Valid(Command c, Service s)
     {
-        bool Valid(Reply r) => r.Status is >= 200 and <= 599 && r.Delay is >= 0 and <= 600000 &&
+        static bool ValidTemplate(string body)
+        {
+            try { using var document = JsonDocument.Parse(body); return true; }
+            catch (JsonException) { return false; }
+        }
+        bool ReplyOk(Reply r) => r != null && r.Status is >= 200 and <= 599 && r.Delay is >= 0 and <= 600000 &&
             r.Ttl is >= 1 and <= 86400 && r.Body != null && !string.IsNullOrEmpty(r.Type) &&
-            r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch {
+            r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch
+            {
                 "static" or "abort" or "timeout" => true,
-                "normal" or "invalid" => BuiltIn(c),
-                "once" or "deny" => BuiltIn(c) && c.Method == "getSession",
+                "template" => ValidTemplate(r.Body),
+                "normal" or "invalid" => BuiltIn(c, s),
+                "once" or "deny" => BuiltIn(c, s) && c.Method == "getSession",
                 _ => false
             });
+        return c.Path?.StartsWith('/') == true && !c.Path.Any(char.IsWhiteSpace) &&
+            !string.IsNullOrWhiteSpace(c.Verb) && c.Verb.All(char.IsAsciiLetterUpper) && c.Method != null &&
+            ReplyOk(c.Default) && (c.Rules ?? []).All(r => r != null && !string.IsNullOrWhiteSpace(r.Name) &&
+                ReplyOk(r.Response) && r.When is { Length: > 0 } && r.When.All(w => w != null &&
+                w.Source is ("query" or "header" or "body" or "xml" or "data") &&
+                !string.IsNullOrEmpty(w.Field) && w.EqualsValue != null));
+    }
+    public bool Edit(Command c, string action)
+    {
         lock (gate)
         {
-            if (!config.Services.Any(s => s.Port == c.Port) || c.Path?.StartsWith('/') != true ||
-                c.Path.Any(char.IsWhiteSpace) || string.IsNullOrWhiteSpace(c.Verb) || !c.Verb.All(char.IsAsciiLetterUpper)
-                || c.Method == null || c.Default == null || !Valid(c.Default)) return false;
+            var service = config.Services.Find(s => s.Port == c.Port);
+            if (service == null || !Valid(c, service)) return false;
             var index = config.Commands.FindIndex(x => x.Key == c.Key);
             switch (action)
             {
-                case "delete" when index >= 0 && !BuiltIn(c): config.Commands.RemoveAt(index); break;
+                case "delete" when index >= 0 && !BuiltIn(c, service): config.Commands.RemoveAt(index); break;
                 case "next" when index >= 0: config.Commands[index] = config.Commands[index] with { Next = c.Default }; break;
                 case "save" when index >= 0: config.Commands[index] = c with { Next = null }; break;
                 case "add" when index < 0: config.Commands.Add(c with { Next = null }); break;
@@ -75,62 +128,121 @@ class Engine(Store store)
             return true;
         }
     }
-
-    (Reply,Answer,string) Select(HttpRequest req, JsonObject? json)
+    (Reply, Answer, string, string) Select(HttpRequest req, string raw, JsonNode? json, List<string> trace)
     {
         var port = req.HttpContext.Connection.LocalPort;
-        var method = json?["method"] is JsonValue v && v.TryGetValue<string>(out var m) ? m : "";
-        var candidates = config.Commands.Where(c => c.Port == port && c.Verb == req.Method && c.Path == req.Path.Value);
-        var cmd = candidates.FirstOrDefault(c => c.Method == method) ?? candidates.FirstOrDefault(c => c.Method == "");
-        if (cmd == null) return (new(),new("{}","Нет команды",404),req.Method + " " + req.Path);
-        var r = cmd.Next ?? cmd.Default;
+        var service = config.Services.Single(s => s.Port == port);
+        trace.Add($"{service.Name} · {service.Provider} · :{port}");
+        var method = json is JsonObject obj && obj["method"] is JsonValue v && v.TryGetValue<string>(out var m) ? m : "";
+        var candidates = config.Commands.Where(c => c.Port == port && c.Verb == req.Method && c.Path == req.Path.Value).ToList();
+        trace.Add($"Совпадений глагола и пути: {candidates.Count}");
+        var cmd = candidates.Find(c => c.Method == method) ?? candidates.Find(c => c.Method == "");
+        if (cmd == null)
+        {
+            var reason = candidates.Count == 0 ? "Не совпали глагол или путь" : "Нет команды для поля method";
+            trace.Add(reason);
+            return (new(), new("{}", "Нет команды", 404), req.Method + " " + req.Path, reason);
+        }
+        trace.Add(cmd.Method == "" ? "Общий маршрут без ограничения method" : "Совпало JSON method = " + cmd.Method);
+        var data = config.Data.GetValueOrDefault(port) ?? new();
+        var input = new Input(req, raw, json, data);
+        var r = cmd.Default;
+        var why = "Постоянный ответ";
         if (cmd.Next != null)
         {
+            why = "Разовое правило погашено, условия пропущены";
+            r = cmd.Next;
             config.Commands[config.Commands.IndexOf(cmd)] = cmd with { Next = null };
             store.Save(config);
         }
-        var host = config.Services.First(s => s.Port == port).RouteHost;
-        var answer = r.Mode switch {
-            "abort" or "timeout" => new Answer("",r.Mode,0),
-            "static" => new Answer(r.Body,"HTTP " + r.Status,r.Status,r.Type),
-            _ => provider.Execute(method,json!,r,host == "" ? req.Host.Value ?? "127.0.0.1:8501" : host)
+        else foreach (var rule in cmd.Rules ?? [])
+        {
+            bool match = true;
+            foreach (var w in rule.When)
+            {
+                JsonNode? value;
+                try { value = input.Read(w.Source, w.Field); }
+                catch (System.Xml.XmlException) { value = null; trace.Add("Невалидный XML"); }
+                var ok = value?.ToString() == w.EqualsValue;
+                trace.Add($"{rule.Name} · {w.Source}.{w.Field} · {(ok ? "совпало" : value == null ? "нет значения" : "не совпало")}");
+                match &= ok;
+            }
+            if (match) { r = rule.Response; why = "Первое совпадение: " + rule.Name; break; }
+        }
+        trace.Add($"{why} → {r.Mode}");
+        if (service.Provider == "trivio" && r.Mode is "static" or "template" or "abort" or "timeout")
+            trace.Add("Провайдер пропущен: сессия и сотрудники не изменяются");
+        var host = service.RouteHost == "" ? req.Host.Value ?? "localhost" : service.RouteHost;
+        var answer = r.Mode switch
+        {
+            "abort" or "timeout" => new Answer("", r.Mode, 0),
+            "static" => new Answer(r.Body, "HTTP " + r.Status, r.Status, r.Type),
+            "template" => new Answer(input.Render(JsonNode.Parse(r.Body))?.ToJsonString() ?? "null", "Шаблон", r.Status, r.Type),
+            _ => providers[port].Execute(method, (JsonObject)json!, r, host, data, trace)
         };
-        return (r,answer,cmd.Method == "" ? cmd.Key : cmd.Method);
+        return (r, answer, cmd.Method == "" ? cmd.Key : cmd.Method, why);
     }
 
-    public async Task Handle(HttpContext ctx)
+    public async Task<long> Handle(HttpContext ctx, bool replay = false)
     {
         var clock = Stopwatch.StartNew();
-        JsonObject? json = null;
-        if (ctx.Request.ContentLength != 0)
+        var req = ctx.Request;
+        var trace = new List<string>();
+        var headers = Exchange.Headers(req.Headers);
+        var target = ctx.Features.Get<IHttpRequestFeature>()?.RawTarget;
+        if (string.IsNullOrEmpty(target)) target = req.Path.ToUriComponent() + req.QueryString;
+        using var buffer = new MemoryStream();
+        await req.Body.CopyToAsync(buffer, ctx.RequestAborted);
+        string raw;
+        bool binary = false;
+        try { raw = new UTF8Encoding(false, true).GetString(buffer.GetBuffer(), 0, (int)buffer.Length); }
+        catch (DecoderFallbackException) { binary = true; raw = Convert.ToBase64String(buffer.GetBuffer(), 0, (int)buffer.Length); }
+        JsonNode? json = null;
+        if (raw.Length > 0 && !binary)
         {
-            try { json = await JsonNode.ParseAsync(ctx.Request.Body,cancellationToken:ctx.RequestAborted) as JsonObject; }
-            catch (JsonException) { /* Raw HTTP commands also accept non-JSON input. */ }
+            try { json = JsonNode.Parse(raw.TrimStart('\uFEFF')); }
+            catch (JsonException) { trace.Add("Тело не распознано как JSON"); }
         }
         Reply reply;
         Answer answer;
-        string name;
-        lock (gate) (reply,answer,name) = Select(ctx.Request,json);
+        string name, reason;
+        try { lock (gate) (reply, answer, name, reason) = Select(req, raw, json, trace); }
+        catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or System.Xml.XmlException)
+        {
+            reason = "Ошибка разбора запроса или шаблона";
+            trace.Add(reason + " · " + ex.GetType().Name);
+            reply = new(); answer = new("{}", reason, 500); name = req.Method + " " + req.Path;
+        }
         var outcome = answer.Outcome;
+        var id = Interlocked.Increment(ref serial);
+        var status = 0;
+        var body = "";
         try
         {
             var delay = reply.Mode == "timeout" && reply.Delay == 0 ? 60000 : reply.Delay;
-            await Task.Delay(delay,ctx.RequestAborted);
-            if (answer.Status == 0) { ctx.Abort(); return; }
+            if (delay > 0) trace.Add($"Задержка {delay} мс");
+            await Task.Delay(delay, ctx.RequestAborted);
+            if (answer.Status == 0) { if (!replay) ctx.Abort(); return id; }
             ctx.Response.StatusCode = answer.Status;
             ctx.Response.ContentType = answer.Type;
-            if (ctx.Request.Method != "HEAD" && answer.Status is not (204 or 205 or 304))
-                await ctx.Response.WriteAsync(answer.Body,ctx.RequestAborted);
+            if (req.Method != "HEAD" && answer.Status is not (204 or 205 or 304))
+            {
+                body = answer.Body;
+                ctx.Response.ContentLength = Encoding.UTF8.GetByteCount(body);
+                await ctx.Response.WriteAsync(body, ctx.RequestAborted);
+            }
+            await ctx.Response.CompleteAsync();
+            status = answer.Status;
         }
         catch (OperationCanceledException) { outcome = "Клиент отключился"; }
+        catch (IOException) { outcome = "Ошибка передачи"; }
         finally
         {
-            lock (gate)
-            {
-                history.Enqueue(new(DateTimeOffset.UtcNow,ctx.Connection.LocalPort,name,reply.Mode,
-                    ctx.RequestAborted.IsCancellationRequested ? 0 : answer.Status,outcome,clock.ElapsedMilliseconds));
-                if (history.Count > 200) history.Dequeue();
-            }
+            trace.Add(outcome);
+            var entry = new Entry(id, DateTimeOffset.UtcNow, ctx.Connection.LocalPort, name, reply.Mode, status,
+                outcome, clock.ElapsedMilliseconds, replay ? "Повтор" : ctx.Connection.RemoteIpAddress?.ToString() ?? "", req.Protocol, reason);
+            Journal.Add(new(entry, req.Method, target, headers, raw, Exchange.Headers(ctx.Response.Headers), body, trace.ToArray(), binary, replay));
         }
+        return id;
     }
 }

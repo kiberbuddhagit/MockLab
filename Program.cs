@@ -3,7 +3,7 @@ using System.Net;
 using System.Reflection;
 
 var engine = new Engine(new Store(Environment.GetEnvironmentVariable("MOCKLAB_DATA")
-    ?? Path.Combine(AppContext.BaseDirectory,"data")));
+    ?? Path.Combine(AppContext.BaseDirectory, "data")));
 string[] addresses = [];
 try
 {
@@ -20,12 +20,14 @@ catch (System.Net.NetworkInformation.NetworkInformationException)
 var active = args.Contains("--admin-only") ? Array.Empty<Service>() : engine.Listeners.Where(s => s.Enabled).ToArray();
 var builder = WebApplication.CreateBuilder();
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
-builder.WebHost.ConfigureKestrel(k => {
-    k.Listen(IPAddress.Loopback,8500);
-    foreach (var s in active) k.Listen(s.Lan ? IPAddress.Any : IPAddress.Loopback,s.Port);
+builder.WebHost.ConfigureKestrel(k =>
+{
+    k.Listen(IPAddress.Loopback, 8500);
+    foreach (var s in active) k.Listen(s.Lan ? IPAddress.Any : IPAddress.Loopback, s.Port);
 });
 var app = builder.Build();
-app.Use(async (ctx,next) => {
+app.Use(async (ctx, next) =>
+{
     if (ctx.Connection.LocalPort != 8500) { await engine.Handle(ctx); return; }
     var req = ctx.Request;
     if (req.Host.Host is not ("127.0.0.1" or "localhost") ||
@@ -40,15 +42,31 @@ app.Use(async (ctx,next) => {
 });
 app.MapGet("/api/state", () => new { state = engine.Snapshot(), active, addresses });
 app.MapPost("/api/services", (Service s) => engine.Configure(s) ? Results.Ok() : Results.BadRequest());
-app.MapPost("/api/commands/{action}", (Command cmd,string action) =>
-    engine.Edit(cmd,action) ? Results.Ok() : Results.BadRequest());
-app.MapPost("/api/revoke/{token}", (string token) => engine.Revoke(token));
-app.MapGet("/{**file}", (string? file) => {
+app.MapPost("/api/commands/{action}", (Command cmd, string action) =>
+    engine.Edit(cmd, action) ? Results.Ok() : Results.BadRequest());
+app.MapPost("/api/revoke/{token}", (string token, int? port) => engine.Revoke(port ?? 8501, token));
+app.MapGet("/api/profile/{port:int}", (int port) => engine.Export(port) is Profile profile ? Results.Ok(profile) : Results.NotFound());
+app.MapPost("/api/profile", (Profile p) => engine.Configure(p.Service, p) ? Results.Ok() : Results.BadRequest());
+app.MapPost("/api/data/{port:int}", (int port, System.Text.Json.Nodes.JsonObject data) => engine.Data(port, data) ? Results.Ok() : Results.BadRequest());
+app.MapGet("/api/log/{id:long}", (long id) => engine.Journal.Get(id) is Exchange e ? Results.Ok(e.Safe()) : Results.NotFound());
+app.MapPost("/api/log/{id:long}/raw", (long id) => engine.Journal.Get(id) is Exchange e ? Results.Ok(e) : Results.NotFound());
+app.MapPost("/api/log/clear", () => engine.Journal.Clear());
+app.MapPost("/api/log/{id:long}/repeat", async (long id, CancellationToken ct) =>
+{
+    if (engine.Journal.Get(id) is not Exchange e) return Results.NotFound();
+    var next = await engine.Handle(e.Context(ct), true);
+    return Results.Ok(new { id = next });
+});
+app.MapGet("/{**file}", (string? file) =>
+{
     file ??= "index.html";
     var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ui/" + file);
     if (stream == null) return Results.NotFound();
-    return Results.Stream(stream,Path.GetExtension(file) switch {
-        ".js" => "text/javascript", ".css" => "text/css", _ => "text/html"
+    return Results.Stream(stream, Path.GetExtension(file) switch
+    {
+        ".js" => "text/javascript",
+        ".css" => "text/css",
+        _ => "text/html"
     });
 });
 await app.StartAsync();
