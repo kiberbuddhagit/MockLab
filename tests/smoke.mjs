@@ -1,3 +1,4 @@
+import { transport, machine } from "./transport.mjs";
 import { testImport } from "./openapi.mjs";
 import { responses as testResponses } from "./responses.mjs";
 import { contracts } from "./contracts.mjs";
@@ -23,7 +24,7 @@ let child;
 async function start() {
   child = spawn(exe, ["--no-browser"], {
     cwd,
-    env: { ...process.env, MOCKLAB_DATA: cwd },
+    env: { ...process.env, MOCKLAB_DATA: cwd, MOCKLAB_HOST: machine },
     stdio: ["ignore", "pipe", "inherit"],
   });
   await new Promise((ok, fail) => {
@@ -266,11 +267,18 @@ try {
     call,
   });
   await testImport({ send, post, root, read, snapshot, recorded });
+  await transport({root, set, recorded, call});
   await send("log/clear");
   assert.equal((await snapshot()).history.length, 0);
-  await set("", "static", { status: 409, body: "mock" }, "save");
+  const fingerprint = (await read("state")).fingerprint;
+  await set("", "static", { status: "", body: "mock" }, "save");
   await stop();
   await start();
+  assert.equal((await read("state")).fingerprint, fingerprint);
+  const saved = (await snapshot()).commands.find(c => c.port === 8502 && c.path === "/ping");
+  assert.equal(saved.default.status, "");
+  assert.equal(saved.default.body, "mock");
+  await send("commands/save", {...saved, default:{...saved.default, status:409}});
   assert.equal(await (await fetch(ping)).text(), "mock");
   const clone = rpc.replace("8501", "8599");
   const invoke = async (method, params) =>

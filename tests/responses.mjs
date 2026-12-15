@@ -90,8 +90,31 @@ export async function responses({
       result.data = "{{zip}}";
     }
     assert.equal(result.result, true, method);
+    if (method === "closeOrder") assert.equal(result.order.order_closed, 1);
+    if (method === "getOrder") assert.ok(result.orderDetailed.order.order_id);
+    if (method === "getUser") assert.ok(result.user.user_id);
+    if (method === "getUsers") assert.ok(result.users[0].user_id);
     assert.deepEqual(result, example.result, method);
   }
+  const count = (await snapshot()).sessions.length;
+  const edited = structuredClone(sample);
+  delete edited.id;
+  delete edited.result.session.session_id;
+  delete edited.result.route_host;
+  edited.result.session.session_expire = "literal";
+  const once = happyBody => send("commands/next", {
+    ...cmd, default: { ...cmd.default, happyBody: JSON.stringify(happyBody) },
+  });
+  await once(edited);
+  assert.deepEqual(await (await login()).json(), edited);
+  delete edited.result.session;
+  await once(edited);
+  assert.deepEqual(await (await login()).json(), edited);
+  assert.equal((await snapshot()).sessions.length, count);
+  edited.result.session = {session_id:"custom-token"};
+  await once(edited);
+  assert.deepEqual(await (await login()).json(), edited);
+  assert.equal((await call("getCountryList", {sessionId:"custom-token"})).result, true);
   await send("services", config);
   await send("commands/save", cmd);
   const get = before.commands.find(

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http.Features;
 
 partial class Engine
 {
+    public static int LogicalPort(HttpContext ctx)=> ctx.Items["profilePort"] is int port ? port : ctx.Connection.LocalPort;
     readonly Store store;
     readonly object gate = new();
     readonly Configuration config;
@@ -59,12 +60,16 @@ partial class Engine
     public bool Configure(Service s, Profile? import = null)
     {
         if (s == null || s.Provider is not ("http" or "trivio") || s.Port is < 1024 or > 65535 or 8500 ||
+            s.TlsPort is < 1 or > 65535 or 8500 or 9500 || s.TlsPort==s.Port ||
+            s.HostName==null || (s.HostName!="" && Uri.CheckHostName(s.HostName)!=UriHostNameType.Dns) ||
             string.IsNullOrWhiteSpace(s.Name) || s.RouteHost is null || (s.RouteHost != "" &&
             (!Uri.TryCreate("http://" + s.RouteHost, UriKind.Absolute, out var uri) || uri.Authority != s.RouteHost)))
             return false;
         lock (gate)
         {
+            if(config.Services.Any(x=>x.Port!=s.Port && (x.TlsPort==s.Port || x.Port==s.TlsPort || x.TlsPort==s.TlsPort)))return false;
             var old = config.Services.Find(x => x.Port == s.Port);
+            if (old == null && s.Port == 9500) return false;
             if (old != null && (import != null || old.Provider != s.Provider)) return false;
             var seeds = s.Provider == "trivio" ? Seeds(s.Port).ToList() : new List<Command>();
             if (import != null)
@@ -74,7 +79,7 @@ partial class Engine
                 if (cmds.Any(c => !Valid(c, s)) || cmds.DistinctBy(c => c.Key).Count() != cmds.Count) return false;
                 seeds = import.ExactCommands ? cmds : cmds.Concat(seeds).DistinctBy(c => c.Key).ToList();
                 config.Data[s.Port] = import.Data;
-                s = s with { Lan = false, RouteHost = "" };
+                s = s with { Lan = false, RouteHost = "", HostName = "" };
             }
             if (old == null)
             {
@@ -95,7 +100,7 @@ partial class Engine
             try { using var document = JsonDocument.Parse(body); return true; }
             catch (JsonException) { return false; }
         }
-        bool ReplyOk(Reply r) => r != null && r.Status is >= 200 and <= 599 && r.Delay is >= 0 and <= 600000 &&
+        bool ReplyOk(Reply r) => r != null && r.Status != null && !r.Status.Any(ch=>ch is '\r' or '\n') && r.Delay is >= 0 and <= 600000 &&
             r.Ttl is >= 1 and <= 86400 && r.Body != null && !string.IsNullOrEmpty(r.Type) &&
             ResponseHeader.Valid(r.Headers) && TrivioExamples.Valid(r.HappyBody) && r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch
             {
@@ -122,7 +127,7 @@ partial class Engine
             switch (action)
             {
                 case "delete" when index >= 0 && !config.Plans.Any(p => p.Steps.Any(s => s.Key == c.Key)): config.Commands.RemoveAt(index); break;
-                case "next" when index >= 0: config.Commands[index] = config.Commands[index] with { Next = c.Default }; break;
+                case "next" when index >= 0: config.Commands[index] = config.Commands[index] with { Next = service.HappyPath && c.Default.Mode == "normal" ? c.Default with { Mode = "happy" } : c.Default }; break;
                 case "save" when index >= 0: config.Commands[index] = c with { Next = null }; break;
                 case "add" when index < 0 && !config.Commands.Any(x => Collides(x, c)): config.Commands.Add(c with { Next = null }); break;
                 default: return false;
@@ -133,7 +138,7 @@ partial class Engine
     }
     (Reply, Answer, string, string) Select(HttpRequest req, string raw, JsonNode? json, List<string> trace)
     {
-        var port = req.HttpContext.Connection.LocalPort;
+        var port = LogicalPort(req.HttpContext);
         var service = config.Services.Single(s => s.Port == port);
         trace.Add($"{service.Name} · {service.Provider} · :{port}");
         var method = json is JsonObject obj && obj["method"] is JsonValue v && v.TryGetValue<string>(out var m) ? m : "";
@@ -190,12 +195,14 @@ partial class Engine
         if (r.Headers is { Length: > 0 } && r.Mode is not ("abort" or "timeout")) trace.Add("Заголовки ответа: " + string.Join(", ", r.Headers.Select(h => h.Name)));
         if (service.Provider == "trivio" && r.Mode is "static" or "template" or "abort" or "timeout")
             trace.Add("Провайдер пропущен: сессия и сотрудники не изменяются");
-        var host = service.RouteHost == "" ? req.Host.Value ?? "localhost" : service.RouteHost;
+        var host=service.RouteHost!="" ? service.RouteHost :
+            ctxHost(req);
+        static string ctxHost(HttpRequest req)=>req.HttpContext.Items["authority"] as string ?? req.Host.Value ?? "localhost";
         var answer = r.Mode switch
         {
             "abort" or "timeout" => new Answer("", r.Mode, 0),
-            "static" => new Answer(r.Body, "HTTP " + r.Status, r.Status, r.Type),
-            "template" => new Answer(input.Render(JsonNode.Parse(r.Body))?.ToJsonString() ?? "null", "Шаблон", r.Status, r.Type),
+            "static" => new Answer(r.Body, "HTTP " + r.Status, 200, r.Type),
+            "template" => new Answer(input.Render(JsonNode.Parse(r.Body))?.ToJsonString() ?? "null", "Шаблон", 200, r.Type),
             _ => providers[port].Execute(method, (JsonObject)json!, r, host, data, trace)
         };
         if (disconnect && answer.Outcome == "OK")
@@ -238,7 +245,7 @@ partial class Engine
         }
         var outcome = answer.Outcome;
         var id = Interlocked.Increment(ref serial);
-        var status = 0;
+        object status = 0;
         var body = "";
         try
         {
@@ -246,26 +253,33 @@ partial class Engine
             if (delay > 0) trace.Add($"Задержка {delay} мс");
             await Task.Delay(delay, ctx.RequestAborted);
             if (answer.Status == 0) { if (!replay) ctx.Abort(); return id; }
-            ctx.Response.StatusCode = answer.Status;
+            var token=answer.Status==200 ? reply.Status : answer.Status.ToString();
+            var standard=StatusText.Standard(token,out var code);
+            if(!standard)
+            {
+                trace.Add("Нестандартная строка HTTP/1.1 · код «"+token+"»");
+                if(!replay) WireStatus.Set(ctx,token);
+            }
+            ctx.Response.StatusCode = standard ? code : 200;
             ctx.Response.ContentType = answer.Type;
             foreach (var field in reply.Headers ?? [])
                 ctx.Response.Headers.Append(field.Name, field.Value);
-            if (req.Method != "HEAD" && answer.Status is not (204 or 205 or 304))
+            if (req.Method != "HEAD" && ctx.Response.StatusCode is not (204 or 205 or 304))
             {
                 body = answer.Body;
                 ctx.Response.ContentLength = Encoding.UTF8.GetByteCount(body);
                 await ctx.Response.WriteAsync(body, ctx.RequestAborted);
             }
             await ctx.Response.CompleteAsync();
-            status = answer.Status;
+            status = standard ? code : token;
         }
         catch (OperationCanceledException) { outcome = "Клиент отключился"; }
         catch (IOException) { outcome = "Ошибка передачи"; }
         finally
         {
             trace.Add(outcome);
-            var entry = new Entry(id, DateTimeOffset.UtcNow, ctx.Connection.LocalPort, name, reply.Mode, status,
-                outcome, clock.ElapsedMilliseconds, replay ? "Повтор" : ctx.Connection.RemoteIpAddress?.ToString() ?? "", req.Protocol, reason);
+            var entry = new Entry(id, DateTimeOffset.UtcNow, LogicalPort(ctx), name, reply.Mode, status,
+                outcome, clock.ElapsedMilliseconds, replay ? "Повтор" : ctx.Connection.RemoteIpAddress?.ToString() ?? "", req.Protocol, reason, req.Scheme);
             Journal.Add(new(entry, req.Method, target, headers, raw, Exchange.Headers(ctx.Response.Headers), body, trace.ToArray(), binary, replay));
         }
         return id;

@@ -64,6 +64,7 @@ record Exchange(Entry Entry, string Verb, string Target, Dictionary<string, stri
         var ctx = new DefaultHttpContext { RequestAborted = ct };
         ctx.Connection.LocalPort = Entry.Port;
         var req = ctx.Request;
+        req.Scheme = Entry.Scheme;
         req.Method = Verb;
         req.Protocol = Entry.Protocol;
         var parts = Target.Split('?', 2);

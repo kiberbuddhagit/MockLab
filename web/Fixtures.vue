@@ -55,13 +55,17 @@ async function apply(source) {
         throw Error();
       body = JSON.parse(log.responseBody);
       if (body.result?.result !== true) throw Error();
-      body.id = demo.id;
+      if ("id" in body) body.id = demo.id;
       if (c.method === "getSession") {
-        body.result.route_host = demo.result.route_host;
-        body.result.session = demo.result.session;
+        if ("route_host" in body.result) body.result.route_host = demo.result.route_host;
+        const session = body.result.session;
+        if (session && typeof session === "object")
+          for (const key of ["session_id", "session_expire"])
+            if (key in session) session[key] = demo.result.session[key];
       }
     }
     c.default.mode = "happy";
+    c.default.status = 200;
     c.default.happyBody = source === "sample" ? null : pretty(body);
   } catch {
     trouble.value = "Не удалось прочитать успешный ответ.";

@@ -130,7 +130,7 @@ function headers(h: any) {
     ><span>{{ e.reason }}</span
     ><code
       :class="{ bad: e.status >= 400 || !e.status || e.outcome.includes('_') }"
-      >{{ e.status || "—" }} · {{ e.outcome }}</code
+      >{{ e.status === "" ? "Пустой код" : e.status || "—" }} · {{ e.outcome }}</code
     >{{ e.ms }} мс
   </article>
   <div class="shade" v-if="current" @click.self="close">
@@ -180,10 +180,10 @@ function headers(h: any) {
             <li v-for="line in x.trace">{{ line }}</li>
           </ol>
           <h3>Запрос</h3>
-          <pre>{{ x.verb }} {{ x.target }} {{ x.entry.protocol }}</pre>
+          <pre>{{ x.entry.scheme }} · {{ x.verb }} {{ x.target }} {{ x.entry.protocol }}</pre>
           <template v-for="side in ['request', 'response']">
             <h3 v-if="side === 'response'">
-              Ответ · {{ x.entry.status || "соединение прервано" }}
+              Ответ · {{ x.entry.status === "" ? "пустой код" : x.entry.status || "соединение прервано" }}
             </h3>
             <small>Заголовки</small>
             <pre

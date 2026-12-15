@@ -177,7 +177,7 @@ export async function contracts({
   );
   await exec("getOrdersApprovalInfo");
   await exec("getOrders");
-  await exec("closeOrder", { orderId });
+  assert.equal((await exec("closeOrder", { orderId })).order.order_closed, 1);
   for (const method of ["printOrderZip", "printServiceZip"]) {
     const zip = await exec(method, { orderId, serviceId: 1 });
     assert.equal(

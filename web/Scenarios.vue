@@ -211,8 +211,7 @@ const status = {
         </div>
         <template v-if="['template', 'static'].includes(s.response.mode)">
           <label>Content-Type<input v-model="s.response.type" /></label>
-          <label>HTTP<input type="number" v-model="s.response.status" /></label
-          ><textarea rows="4" v-model="s.response.body" />
+          <textarea rows="4" v-model="s.response.body" />
         </template>
         <label v-if="s.response.mode === 'normal'"
           ><input type="checkbox" v-model="s.disconnect" /> Оборвать связь после

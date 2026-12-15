@@ -29,9 +29,7 @@ const mode = (c) =>
 const status = (r) =>
   ["abort", "timeout"].includes(r.mode)
     ? "—"
-    : ["static", "template"].includes(r.mode)
-      ? r.status
-      : 200;
+    : r.status === "" ? "Пусто" : r.status;
 const last = (c) => props.logs.find((e) => e.command === (c.method || c.key));
 async function toggle(c) {
   if (open.value === c.key) {
@@ -42,8 +40,9 @@ async function toggle(c) {
   example.value = "";
   if (props.builtin(c)) {
     const result = await fetch("/api/trivio/examples/" + c.method);
-    if (result.ok && open.value === c.key)
-      example.value = pretty(await result.json());
+    if (!result.ok) return;
+    const body = await result.json();
+    if (open.value === c.key) example.value = pretty(body);
   }
 }
 function incoming(c) {
@@ -57,7 +56,7 @@ function outgoing(c) {
   if (["abort", "timeout"].includes(r.mode)) return "Соединение будет прервано";
   if (["static", "template"].includes(r.mode)) return r.body || "Пустое тело";
   if (mode(c) === "happy") return r.happyBody ?? example.value;
-  if (mode(c) === "normal") return example.value;
+  if (mode(c) === "normal") return "Ответ зависит от запроса и данных профиля. Откройте историю для просмотра фактического JSON.";
   return props.labels[r.mode];
 }
 </script>
@@ -141,7 +140,7 @@ function outgoing(c) {
           <div>
             <h4>
               <ArrowUpRight />
-              {{ mode(c) === "normal" ? "Пример ответа Trivio" : "Ответ" }}
+              {{ mode(c) === "happy" ? "Шаблон Trivio · " + c.method : "Ответ" }}
               <small>{{ c.default.type }}</small>
             </h4>
             <pre><template v-for="h in c.default.headers">{{h.name}}: {{/cookie|auth|token|key/i.test(h.name)?'•••':mask(h.value)}}{{'\n'}}</template>{{mask(outgoing(c)||'…')}}</pre>

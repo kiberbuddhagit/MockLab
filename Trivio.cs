@@ -46,9 +46,7 @@ partial class Trivio : IProvider
             var token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
             var session = new Session(token, Field("login"), DateTimeOffset.UtcNow.AddSeconds(reply.Ttl),
                 reply.Ttl, reply.Mode == "once");
-            trace.Add(reply.Mode == "invalid" ? "Токен выдан без регистрации" : $"Сессия создана, TTL {reply.Ttl} с");
-            if (reply.Mode != "invalid") Sessions[token] = session;
-            return Result(new()
+            var answer = Result(new()
             {
                 ["route_host"] = host,
                 ["has_two_step_auth"] = false,
@@ -59,6 +57,22 @@ partial class Trivio : IProvider
                     ["session_expire"] = session.Expires.ToString("O")
                 }
             });
+            if (reply.Mode == "happy")
+            {
+                var result = JsonNode.Parse(answer.Body)?["result"] as JsonObject;
+                if (result?["result"]?.GetValueKind() != System.Text.Json.JsonValueKind.True ||
+                    result["session"] is not JsonObject fields ||
+                    fields["session_id"] is not JsonValue key || !key.TryGetValue<string>(out var issued) ||
+                    string.IsNullOrEmpty(issued))
+                {
+                    trace.Add("Сессия не создана: в ответе нет успешного результата с токеном");
+                    return answer;
+                }
+                session = session with { Token = issued };
+            }
+            trace.Add(reply.Mode == "invalid" ? "Токен выдан без регистрации" : $"Сессия создана, TTL {reply.Ttl} с");
+            if (reply.Mode != "invalid") Sessions[session.Token] = session;
+            return answer;
         }
 
         var id = Field("sessionId");

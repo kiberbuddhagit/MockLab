@@ -51,7 +51,7 @@ function add() {
       :method="modes.includes('happy') ? cmd.method : undefined"
     />
     <template v-if="['static', 'template'].includes(r.response.mode)">
-      <label>HTTP<input type="number" v-model="r.response.status" /></label>
+
       <label>Content-Type<input v-model="r.response.type" /></label>
       <label>Тело<textarea v-model="r.response.body" rows="5" /></label
     ></template>

@@ -76,7 +76,8 @@ watch(
 const invalidJson = computed(() => {
   if (props.reply.happyBody == null) return false;
   try {
-    return JSON.parse(props.reply.happyBody)?.result?.result !== true;
+    const obj = JSON.parse(props.reply.happyBody);
+    return !obj || typeof obj !== "object" || Array.isArray(obj);
   } catch {
     return true;
   }
@@ -84,11 +85,16 @@ const invalidJson = computed(() => {
 </script>
 <template>
   <div class="opts">
+    <label v-if="!['abort', 'timeout'].includes(reply.mode)">
+      Статус HTTP
+      <input type="text" v-model="reply.status" placeholder="Пустой код" spellcheck="false" />
+      <small>Передаётся как есть. Можно ввести 2000 или оставить пустым.</small>
+    </label>
     <button @click="unavailable">503 · Retry-After: -1</button>
     <button
       v-if="method && !showing"
       @click="
-        reply.mode = 'happy';
+        reply.mode = 'happy'; reply.status = 200;
         emit('changeMode');
       "
     >
@@ -96,12 +102,11 @@ const invalidJson = computed(() => {
     </button>
     <template v-if="showing">
       <p>
-        Пример Trivio · {{ method }}. Сессия проверяется. Данные стенда не
-        изменяются.
+        Happy path · {{ method }} · {{ reply.happyBody == null ? 'пример из контракта' : 'ваш JSON' }}.
+        {{ method === 'getSession' ? 'Нужны логин и пароль. Без session_id сессия не создаётся.' : 'Нужна активная сессия. Данные стенда не меняются.' }}
       </p>
       <small
-        >id берётся из запроса. Для входа токен, срок и route_host формирует
-        сервер.</small
+        v-pre>Заменяются только маркеры в двойных скобках, например {{body.id}}. Удалённые поля не возвращаются.</small
       >
       <textarea
         aria-label="Пример ответа Trivio"
@@ -111,7 +116,7 @@ const invalidJson = computed(() => {
         :disabled="!sample"
         @input="reply.happyBody = $event.target.value"
       />
-      <p v-if="invalidJson" class="bad">Нужен JSON с result.result = true.</p>
+      <p v-if="invalidJson" class="bad">Нужен JSON-объект.</p>
       <button
         @click="reply.happyBody = null"
         :disabled="reply.happyBody == null"

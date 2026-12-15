@@ -34,7 +34,7 @@ static class TrivioExamples
         try
         {
             var obj = JsonNode.Parse(body) as JsonObject;
-            return obj?["result"] is JsonObject result && result["result"]?.GetValue<bool>() == true;
+            return obj != null;
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException) { return false; }
     }
@@ -42,18 +42,25 @@ static class TrivioExamples
     public static Answer Render(string method, Reply reply, JsonObject request, JsonObject? live, List<string> trace)
     {
         var envelope = JsonNode.Parse(reply.HappyBody ?? templates[method])!.AsObject();
-        var result = envelope["result"]!.AsObject();
-        envelope["id"] = request["id"]?.DeepClone();
-        if (method == "getSession")
+        if (envelope["id"]?.ToString() == "{{body.id}}")
+            envelope["id"] = request["id"]?.DeepClone();
+        if (envelope["result"] is JsonObject result)
         {
-            // Generated fields must always match the session registered by the provider.
-            if (result["session"] is not JsonObject) result["session"] = new JsonObject();
-            foreach (var key in new[] { "session_id", "session_expire" })
-                result["session"]![key] = live!["session"]![key]?.DeepClone();
-            result["route_host"] = live!["route_host"]?.DeepClone();
+            if (method == "getSession")
+            {
+                if (result["session"] is JsonObject session)
+                {
+                    if (session["session_id"]?.ToString() == "{{session.id}}")
+                        session["session_id"] = live!["session"]!["session_id"]?.DeepClone();
+                    if (session["session_expire"]?.ToString() == "{{session.expire}}")
+                        session["session_expire"] = live!["session"]!["session_expire"]?.DeepClone();
+                }
+                if (result["route_host"]?.ToString() == "{{route_host}}")
+                    result["route_host"] = live!["route_host"]?.DeepClone();
+            }
+            if (method is "printServiceZip" or "printOrderZip" && result["data"]?.ToString() == "{{zip}}")
+                result["data"] = live!["data"]?.DeepClone();
         }
-        if (method is "printServiceZip" or "printOrderZip" && result["data"]?.ToString() == "{{zip}}")
-            result["data"] = live!["data"]?.DeepClone();
         trace.Add("Trivio · Happy path · " + (reply.HappyBody == null ? "пример из профиля" : "изменённый пример"));
         return new(envelope.ToJsonString());
     }

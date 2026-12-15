@@ -44,10 +44,13 @@ const layer = ref(""),
 const all = computed(() =>
   state.value.commands.filter((c) => c.port === port.value),
 );
-const baseUrl = computed(
-  () =>
-    "http://" + (live.value?.lan ? host.value : "127.0.0.1") + ":" + port.value,
-);
+const hosts = ref<string[]>([]), external = ref(false);
+const machine = ref(""), fingerprint = ref(""), scheme = ref("https");
+const baseUrl = computed(() => {
+  const s = live.value || selectedService.value;
+  const host = s?.lan ? s.hostName || machine.value : "localhost";
+  return scheme.value + "://" + host + ":" + (scheme.value === "https" ? s?.tlsPort : port.value);
+});
 function go(i) {
   close();
   tab.value = i;
@@ -56,7 +59,7 @@ function go(i) {
 function changeProfile() {
   localStorage.setItem("port", String(port.value));
   query.value = "";
-  host.value = "127.0.0.1";
+  scheme.value = "https";
   go(0);
 }
 function createService() {
@@ -118,7 +121,7 @@ function importedRoutes(n) {
 const labels = {
   happy: "Happy path · Trivio",
   template: "JSON-шаблон",
-  normal: "Штатный ответ",
+  normal: "По данным профиля",
   static: "Свой ответ",
   deny: "Ошибка входа",
   invalid: "Невалидный токен",
@@ -141,8 +144,7 @@ const draft = ref<any>(),
   adding = ref(false),
   offline = ref(false),
   message = ref("");
-const addresses = ref<string[]>([]),
-  host = ref("127.0.0.1");
+
 const live = computed(() => active.value.find((s) => s.port === port.value));
 const commands = computed(() =>
   state.value.commands.filter(
@@ -200,7 +202,10 @@ async function refresh() {
   try {
     const data = await (await fetch("/api/state")).json();
     if (n === ticket) {
-      addresses.value = data.addresses;
+      machine.value = data.machine;
+      hosts.value = data.hosts;
+      external.value = data.external;
+      fingerprint.value = data.fingerprint;
       state.value = data.state;
       if (!data.state.services.some((s) => s.port === port.value))
         port.value = data.state.services[0].port;
@@ -213,6 +218,10 @@ async function refresh() {
 }
 refresh();
 setInterval(refresh, 2000);
+async function renew() {
+  if (!confirm("Перевыпустить сертификат всех профилей? Для новых подключений потребуется заново настроить доверие в RX.")) return;
+  await post("certificate/renew");
+}
 function close() {
   layer.value = "";
   editor.value = 0;
@@ -230,13 +239,14 @@ async function post(path: string, body?: any, quick = false) {
     if (!res.ok) throw Error();
     const switchTo = adding.value && service.value ? service.value.port : null;
     close();
+    if (path === "certificate/renew") message.value = "Сертификат обновлён. Скачайте новый файл для RX.";
     if (path.startsWith("data/")) message.value = "Данные сохранены";
     if (quick)
       message.value =
         "Режим профиля изменён сразу. Он применяется к штатным ответам без изменения правил.";
     else if (path === "services" || path === "profile")
       message.value =
-        "Настройки сохранены. Для изменения портов перезапустите MockLab.";
+        "Настройки сохранены. Для применения сетевых настроек перезапустите MockLab.";
     await refresh();
     if (switchTo) {
       port.value = switchTo;
@@ -246,8 +256,9 @@ async function post(path: string, body?: any, quick = false) {
     }
     if (path === "commands/add") query.value = "";
   } catch {
-    message.value =
-      "Не удалось применить. Проверьте JSON, заголовки и путь. Нельзя менять маршрут или удалять метод, используемый в сценарии.";
+    message.value = path === "services" || path === "profile"
+      ? "Проверьте DNS-имя, формат route_host и занятость портов HTTP и HTTPS."
+      : "Не удалось применить. Проверьте JSON, заголовки и путь. Нельзя менять маршрут или удалять метод, используемый в сценарии.";
   }
 }
 function edit(c?: any) {
@@ -316,6 +327,8 @@ async function upload(e) {
       port: Math.max(...state.value.services.map((s) => s.port)) + 1,
       lan: false,
       routeHost: "",
+      hostName: "",
+      httpsPort: null,
     };
   } catch {
     message.value = "Некорректный профиль";
@@ -406,9 +419,9 @@ function remove() {
         </h1>
         <div v-if="!tab" class="inline endpoint">
           <Globe />{{ live?.lan ? "Сеть" : "Локально"
-          }}<select v-if="live?.lan" v-model="host">
-            <option>127.0.0.1</option>
-            <option v-for="ip in addresses">{{ ip }}</option>
+          }}<select v-model="scheme" aria-label="Протокол для копирования">
+            <option value="https">HTTPS</option>
+            <option value="http">HTTP</option>
           </select>
           <code>{{ baseUrl }}</code
           ><button
@@ -460,6 +473,7 @@ function remove() {
           /><span /> Happy path</label
         >
       </section>
+      <p v-if="isTrivio && selectedService.happyPath">Happy path подставляет примеры Trivio для методов «По данным профиля». Правила и сценарии имеют приоритет.</p>
       <MethodList
         :key="port"
         :items="commands"
@@ -533,8 +547,16 @@ function remove() {
         Порты и сетевой доступ применяются после перезапуска. Панель остаётся
         локальной.
       </p>
+      <h3>HTTPS · {{ machine }}</h3>
+      <p>{{ external ? "Внешний сертификат" : "Самоподписанный сертификат" }} · {{ hosts.join(", ") }}</p>
+      <p style="overflow-wrap:anywhere">SHA-256 · {{ fingerprint }}</p>
+      <section>
+        <a href="/api/certificate" download>Скачать MockLab.cer</a>
+        <button v-if="!external" @click="renew">Создать заново для текущих адресов</button>
+      </section>
+      <p>Сертификат общий для всех профилей. Для нового DNS-имени сначала сохраните настройки и перезапустите MockLab.</p>
       <article v-for="s in state.services">
-        <b>{{ s.name }} · {{ s.provider }}</b> :{{ s.port }} ·
+        <b>{{ s.name }} · {{ s.provider }}</b> HTTP :{{ s.port }} · HTTPS :{{ s.tlsPort }} ·
         {{ s.enabled ? (s.lan ? "LAN" : "Локально") : "Выключен" }}
         <button
           @click="
@@ -649,7 +671,7 @@ function remove() {
           >
             302 · URL с логином
           </button>
-          <small v-if="draft.default.status === 302"
+          <small v-if="Number(draft.default.status) === 302"
             >Location передаётся как есть. Используйте вымышленные реквизиты.
             Клиент может перейти по этой ссылке.</small
           >
@@ -657,9 +679,6 @@ function remove() {
             Сбросить
           </button>
           <template v-if="['static', 'template'].includes(draft.default.mode)">
-            <label
-              >Статус HTTP<input type="number" v-model="draft.default.status"
-            /></label>
             <label>Content-Type<input v-model="draft.default.type" /></label>
             <label
               >Тело ответа<textarea
@@ -715,25 +734,34 @@ function remove() {
         >
         <label>Название<input v-model="service.name" /></label>
         <label
-          >Порт<input :disabled="!adding" type="number" v-model="service.port"
+          >Порт HTTP<input :disabled="!adding" type="number" v-model="service.port"
         /></label>
+        <label>Порт HTTPS
+          <input type="number" :placeholder="String(service.port <= 64535 ? service.port + 1000 : service.port - 1000)"
+            :value="service.httpsPort" @input="service.httpsPort = $event.target.value === '' ? null : Number($event.target.value)" />
+        </label>
+        <label v-if="!imported">DNS-имя для сети
+          <input v-model.trim="service.hostName" :placeholder="machine" />
+        </label>
+        <small>Без схемы и порта. Пустое поле использует имя машины. После изменения сети перезапустите MockLab.</small>
         <label v-if="service.provider === 'trivio'"
           ><input type="checkbox" v-model="service.happyPath" /> Happy path для
           штатных ответов</label
         >
         <label v-if="service.provider === 'trivio' && !imported"
-          >route_host (по умолчанию из Host)<input v-model="service.routeHost"
+          >route_host (пусто — автоматически)<input v-model="service.routeHost"
         /></label>
         <label
           ><input type="checkbox" v-model="service.enabled" /> Запускать</label
         >
         <label
-          ><input type="checkbox" v-model="service.lan" /> Открыть в локальной
+          ><input type="checkbox" :disabled="!!imported" v-model="service.lan" /> Открыть в локальной
           сети</label
         >
         <p>
-          HTTP без авторизации. Используйте изолированную сеть и вымышленные
-          данные.
+          LAN открывает оба порта. Используйте тестовую сеть и вымышленные данные.
+          <a href="/api/certificate" download>Скачать действующий сертификат</a>
+          <small style="overflow-wrap:anywhere">SHA-256 · {{ fingerprint }}</small>
         </p>
         <button
           class="primary"

@@ -180,7 +180,7 @@ partial class Trivio
                 return Field("order", saved);
             case "getOrder": return Field("orderDetailed", new JsonObject { ["order"] = Order().DeepClone(), ["order_passengers"] = People(oid) });
             case "getOrders": return Field("orders", Rows(All("orders", orders)));
-            case "closeOrder": Order()["order_is_closed"] = true; return Field("order", Order());
+            case "closeOrder": Order()["order_closed"] = 1; return Field("order", Order());
             case "setOrderPassengers":
                 Order(); User();
                 if (!passengers.ContainsKey(oid)) passengers[oid] = new();
