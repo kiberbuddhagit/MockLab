@@ -171,17 +171,12 @@ const status = {
             {{ c.method || c.verb + " " + c.path }}
           </option>
         </select>
-        <select v-model="s.response.mode" @change="s.disconnect = false">
-          <option
-            v-for="m in modes(commands.find((c) => c.key === s.key))"
-            :value="m"
-          >
-            {{ labels[m] }}
-          </option>
-        </select>
         <ResponseOptions
           @change-mode="s.disconnect = false"
           :reply="s.response"
+          :success="commands.find((c) => c.key === s.key)?.success"
+          :labels="labels"
+          :modes="modes(commands.find((c) => c.key === s.key))"
           :method="
             modes(commands.find((c) => c.key === s.key)).includes('happy')
               ? commands.find((c) => c.key === s.key).method
@@ -209,10 +204,6 @@ const status = {
             >Разброс +0…мс<input type="number" min="0" v-model="s.jitter"
           /></label>
         </div>
-        <template v-if="['template', 'static'].includes(s.response.mode)">
-          <label>Content-Type<input v-model="s.response.type" /></label>
-          <textarea rows="4" v-model="s.response.body" />
-        </template>
         <label v-if="s.response.mode === 'normal'"
           ><input type="checkbox" v-model="s.disconnect" /> Оборвать связь после
           успешного выполнения</label

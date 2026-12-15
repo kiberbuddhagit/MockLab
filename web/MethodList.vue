@@ -11,6 +11,7 @@ import {
 } from "lucide-vue-next";
 import { mask, pretty } from "./openapi.mjs";
 import requests from "./requests.json";
+import { providerExample } from "./response.mjs";
 const props = defineProps([
   "items",
   "labels",
@@ -29,7 +30,9 @@ const mode = (c) =>
 const status = (r) =>
   ["abort", "timeout"].includes(r.mode)
     ? "—"
-    : r.status === "" ? "Пусто" : r.status;
+    : r.status === ""
+      ? "Пусто"
+      : r.status;
 const last = (c) => props.logs.find((e) => e.command === (c.method || c.key));
 async function toggle(c) {
   if (open.value === c.key) {
@@ -55,9 +58,10 @@ function outgoing(c) {
   const r = c.default;
   if (["abort", "timeout"].includes(r.mode)) return "Соединение будет прервано";
   if (["static", "template"].includes(r.mode)) return r.body || "Пустое тело";
+  if (r.overrideBody != null) return r.overrideBody || "Пустое тело";
   if (mode(c) === "happy") return r.happyBody ?? example.value;
-  if (mode(c) === "normal") return "Ответ зависит от запроса и данных профиля. Откройте историю для просмотра фактического JSON.";
-  return props.labels[r.mode];
+  if (mode(c) === "normal") return example.value;
+  return providerExample(r.mode, c.method, example.value);
 }
 </script>
 <template>
@@ -95,9 +99,7 @@ function outgoing(c) {
           </div>
           <span class="time"
             ><Clock3 />
-            {{
-              c.default.delay || (c.default.mode === "timeout" ? 60000 : 0)
-            }}
+            {{ c.default.delay || (c.default.mode === "timeout" ? 60000 : 0) }}
             мс</span
           >
           <span class="status" :class="{ fail: status(c.default) >= 400 }">{{
@@ -114,7 +116,7 @@ function outgoing(c) {
         </button>
       </div>
       <div v-if="open === c.key" class="details">
-        <section>
+        <section v-if="base">
           <code>{{ base }}{{ c.path }}</code
           ><button
             class="icon"
@@ -140,7 +142,15 @@ function outgoing(c) {
           <div>
             <h4>
               <ArrowUpRight />
-              {{ mode(c) === "happy" ? "Шаблон Trivio · " + c.method : "Ответ" }}
+              {{
+                c.default.overrideBody != null
+                  ? "Подмена ответа"
+                  : mode(c) === "normal"
+                    ? "Пример по контракту · зависит от данных"
+                    : mode(c) === "happy"
+                      ? "Шаблон Trivio · " + c.method
+                      : "Ответ"
+              }}
               <small>{{ c.default.type }}</small>
             </h4>
             <pre><template v-for="h in c.default.headers">{{h.name}}: {{/cookie|auth|token|key/i.test(h.name)?'•••':mask(h.value)}}{{'\n'}}</template>{{mask(outgoing(c)||'…')}}</pre>

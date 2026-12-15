@@ -5,6 +5,22 @@ using System.Security.Cryptography.X509Certificates;
 
 static class HttpsSetup
 {
+    public static string[] CurrentAddresses()
+    {
+        try
+        {
+            return System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+            .SelectMany(n => n.GetIPProperties().UnicastAddresses).Select(a => a.Address)
+            .Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))
+            .Select(a => a.ToString()).Distinct().ToArray();
+        }
+        catch (System.Net.NetworkInformation.NetworkInformationException)
+        {
+            Console.Error.WriteLine("Network adapter discovery unavailable. Using DNS names.");
+            return [];
+        }
+    }
     public static string MachineName()
     {
         var configured = Environment.GetEnvironmentVariable("MOCKLAB_HOST")?.Trim().TrimEnd('.');

@@ -21,7 +21,7 @@ partial class Engine
     }
     public static IEnumerable<Command> Seeds(int port) =>
         Trivio.Methods.Select(m => new Command(port, "POST", Trivio.Path, m, new()));
-    public Service[] Listeners => config.Services.ToArray();
+    public Service[] Listeners { get { lock (gate) return config.Services.ToArray(); } }
     public object Snapshot()
     {
         lock (gate) return new
@@ -57,7 +57,7 @@ partial class Engine
         }
     }
 
-    public bool Configure(Service s, Profile? import = null)
+    public bool Configure(Service s, Profile? import = null, bool validateOnly = false)
     {
         if (s == null || s.Provider is not ("http" or "trivio") || s.Port is < 1024 or > 65535 or 8500 ||
             s.TlsPort is < 1 or > 65535 or 8500 or 9500 || s.TlsPort==s.Port ||
@@ -78,9 +78,10 @@ partial class Engine
                 var cmds = import.Commands.Select(c => c with { Port = s.Port, Next = null }).ToList();
                 if (cmds.Any(c => !Valid(c, s)) || cmds.DistinctBy(c => c.Key).Count() != cmds.Count) return false;
                 seeds = import.ExactCommands ? cmds : cmds.Concat(seeds).DistinctBy(c => c.Key).ToList();
-                config.Data[s.Port] = import.Data;
+                if (!validateOnly) config.Data[s.Port] = import.Data;
                 s = s with { Lan = false, RouteHost = "", HostName = "" };
             }
+            if (validateOnly) return true;
             if (old == null)
             {
                 config.Commands.AddRange(seeds);
@@ -102,7 +103,7 @@ partial class Engine
         }
         bool ReplyOk(Reply r) => r != null && r.Status != null && !r.Status.Any(ch=>ch is '\r' or '\n') && r.Delay is >= 0 and <= 600000 &&
             r.Ttl is >= 1 and <= 86400 && r.Body != null && !string.IsNullOrEmpty(r.Type) &&
-            ResponseHeader.Valid(r.Headers) && TrivioExamples.Valid(r.HappyBody) && r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch
+            ResponseHeader.Valid(r.Headers) && (r.OverrideBody != null || r.Mode is not ("normal" or "happy") || TrivioExamples.Valid(r.HappyBody)) && r.Type.All(ch => ch >= 32 && ch < 127) && (r.Mode switch
             {
                 "static" or "abort" or "timeout" => true,
                 "template" => ValidTemplate(r.Body),
@@ -112,6 +113,8 @@ partial class Engine
             });
         return c.Path != null && ValidRoute(c.Path) && (!c.TrivioContract || Trivio.Methods.Contains(c.Method)) &&
             !string.IsNullOrWhiteSpace(c.Verb) && c.Verb.All(char.IsAsciiLetterUpper) && c.Method != null &&
+            (c.Success == null || (c.Success.Mode is "static" or "template" && ReplyOk(c.Success) &&
+                StatusText.Standard(c.Success.Status, out var success) && success < 300)) &&
             ReplyOk(c.Default) && (c.Rules ?? []).All(r => r != null && !string.IsNullOrWhiteSpace(r.Name) &&
                 ReplyOk(r.Response) && r.When is { Length: > 0 } && r.When.All(w => w != null &&
                 w.Source is ("path" or "query" or "header" or "body" or "xml" or "data") &&
@@ -261,7 +264,7 @@ partial class Engine
                 if(!replay) WireStatus.Set(ctx,token);
             }
             ctx.Response.StatusCode = standard ? code : 200;
-            ctx.Response.ContentType = answer.Type;
+            ctx.Response.ContentType = answer.Status == 200 ? reply.Type : answer.Type;
             foreach (var field in reply.Headers ?? [])
                 ctx.Response.Headers.Append(field.Name, field.Value);
             if (req.Method != "HEAD" && ctx.Response.StatusCode is not (204 or 205 or 304))
