@@ -28,6 +28,11 @@ partial class Trivio : IProvider
         string Field(string key) => p?[key] is JsonValue v && v.TryGetValue<string>(out var value) ? value : "";
         Answer Result(JsonObject data, string code = "", string error = "")
         {
+            if (reply.OverrideBody is string custom)
+            {
+                trace.Add("Тело заменено после выполнения · " + (code == "" ? "OK" : code));
+                return TrivioExamples.Override(method, custom, request, data, code == "" ? "OK" : code);
+            }
             if (code == "" && reply.Mode == "happy")
                 return TrivioExamples.Render(method, reply, request, data, trace);
             data["result"] = code == "";
@@ -57,9 +62,11 @@ partial class Trivio : IProvider
                     ["session_expire"] = session.Expires.ToString("O")
                 }
             });
-            if (reply.Mode == "happy")
+            if (reply.Mode == "happy" || reply.OverrideBody != null)
             {
-                var result = JsonNode.Parse(answer.Body)?["result"] as JsonObject;
+                JsonObject? result = null;
+                try { result = (JsonNode.Parse(answer.Body) as JsonObject)?["result"] as JsonObject; }
+                catch (System.Text.Json.JsonException) { /* Raw HTML or malformed JSON cannot issue a token. */ }
                 if (result?["result"]?.GetValueKind() != System.Text.Json.JsonValueKind.True ||
                     result["session"] is not JsonObject fields ||
                     fields["session_id"] is not JsonValue key || !key.TryGetValue<string>(out var issued) ||

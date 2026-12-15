@@ -714,3 +714,8 @@ nav button {
     overflow-wrap: anywhere;
   }
 }
+@media (min-width:960px) {
+  aside.expandedEditor {width:min(1060px,95vw)}
+}
+.endpoint {flex-wrap:wrap}
+.endpoint code {overflow-wrap:anywhere}

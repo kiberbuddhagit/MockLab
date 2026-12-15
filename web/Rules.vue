@@ -43,18 +43,13 @@ function add() {
       <button v-if="r.when.length > 1" @click="r.when.splice(k, 1)">×</button>
     </div>
     <button @click="r.when.push(condition())">＋ И</button>
-    <select v-model="r.response.mode">
-      <option v-for="m in modes" :value="m">{{ labels[m] }}</option>
-    </select>
     <ResponseOptions
       :reply="r.response"
+      :success="cmd.success"
+      :modes="modes"
+      :labels="labels"
       :method="modes.includes('happy') ? cmd.method : undefined"
     />
-    <template v-if="['static', 'template'].includes(r.response.mode)">
-
-      <label>Content-Type<input v-model="r.response.type" /></label>
-      <label>Тело<textarea v-model="r.response.body" rows="5" /></label
-    ></template>
     <label
       >Задержка, мс<input type="number" v-model="r.response.delay"
     /></label>
@@ -69,12 +64,12 @@ fieldset {
   padding: 12px;
   min-width: 0;
 }
-fieldset div {
+fieldset > div {
   display: flex;
   gap: 4px;
   margin: 10px 0;
 }
-fieldset div input {
+fieldset > div input {
   width: 32%;
   min-width: 0;
 }

@@ -1,3 +1,4 @@
+import { network } from "./network.mjs";
 import { transport, machine } from "./transport.mjs";
 import { testImport } from "./openapi.mjs";
 import { responses as testResponses } from "./responses.mjs";
@@ -267,6 +268,7 @@ try {
     call,
   });
   await testImport({ send, post, root, read, snapshot, recorded });
+  await network({ read, post, send, root, rpc, call, set, snapshot });
   await transport({root, set, recorded, call});
   await send("log/clear");
   assert.equal((await snapshot()).history.length, 0);

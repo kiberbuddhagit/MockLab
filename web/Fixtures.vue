@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed } from "vue";
-import { Shuffle, BookOpen } from "lucide-vue-next";
+import { Shuffle } from "lucide-vue-next";
 import { pretty } from "./openapi.mjs";
 const props = defineProps(["cmd", "logs"]);
 const trouble = ref("");
@@ -39,7 +39,7 @@ async function apply(source) {
       fill(body.result);
       if (JSON.stringify(body) === original)
         body.result.currency_code = ["USD", "EUR", "KZT"][n % 3];
-    } else if (source !== "sample") {
+    } else {
       if (
         !confirm(
           "Сохранить ответ из истории как пример? Проверьте тестовые данные перед сохранением.",
@@ -57,26 +57,29 @@ async function apply(source) {
       if (body.result?.result !== true) throw Error();
       if ("id" in body) body.id = demo.id;
       if (c.method === "getSession") {
-        if ("route_host" in body.result) body.result.route_host = demo.result.route_host;
+        if ("route_host" in body.result)
+          body.result.route_host = demo.result.route_host;
         const session = body.result.session;
         if (session && typeof session === "object")
           for (const key of ["session_id", "session_expire"])
             if (key in session) session[key] = demo.result.session[key];
       }
     }
-    c.default.mode = "happy";
+    Object.assign(c.default, {
+      mode: "happy",
+      type: "application/json",
+      overrideBody: null,
+    });
     c.default.status = 200;
-    c.default.happyBody = source === "sample" ? null : pretty(body);
+    c.default.happyBody = pretty(body);
   } catch {
     trouble.value = "Не удалось прочитать успешный ответ.";
   }
 }
 </script>
 <template>
-  <h4>Заполнить ответ Trivio</h4>
   <section>
-    <button @click="apply('sample')"><BookOpen />Из контракта</button
-    ><button @click="apply('random')"><Shuffle />Случайные данные</button>
+    <button @click="apply('random')"><Shuffle />Случайные данные</button>
     <select
       aria-label="Из истории"
       :disabled="!recorded.length"

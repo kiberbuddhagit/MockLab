@@ -6,8 +6,8 @@ record Service(string Name, int Port, bool Lan = false, bool Enabled = true, str
     public int TlsPort => HttpsPort ?? (Port<=64535 ? Port+1000 : Port-1000);
 }
 record Reply(string Mode = "normal", [property: System.Text.Json.Serialization.JsonConverter(typeof(StatusText))] string Status = "200", string Body = "{}", int Delay = 0,
-    string Type = "application/json", int Ttl = 1800, ResponseHeader[]? Headers = null, string? HappyBody = null);
-record Command(int Port, string Verb, string Path, string Method, Reply Default, Reply? Next = null, Rule[]? Rules = null, string? Title = null, string? RequestExample = null, bool TrivioContract = false)
+    string Type = "application/json", int Ttl = 1800, ResponseHeader[]? Headers = null, string? HappyBody = null, string? OverrideBody = null);
+record Command(int Port, string Verb, string Path, string Method, Reply Default, Reply? Next = null, Rule[]? Rules = null, string? Title = null, string? RequestExample = null, bool TrivioContract = false, Reply? Success = null)
 {
     public string Key => $"{Port} {Verb} {Path} {Method}";
 }
